@@ -15,6 +15,7 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 - **La mano con el pincel:** con mouse, el cursor es siempre una mano (`public/hand.webp`, recorte de una foto) que sostiene la tapa de un pincel; el pincel (virola de metal + cerdas) se dibuja por código (`src/hand.js`) saliendo del extremo de la tapa, con el color de esmalte elegido, y su punta es la que marca dónde se pinta. Va con el mouse en toda la página y con todas las herramientas. En celu (touch) no se muestra. Para cambiar la mano, reemplazá `public/hand.webp` (fondo transparente, 344 px de ancho) y acomodá en `src/hand.js` dónde sale el pincel (`X0`, `Y0`, `ANG`).
 - **Sin animaciones al pintar:** el color, el acabado y los dibujos cambian al instante. Solo se mueve el brillo con el mouse / el dedo y la uña se levanta un poquito al pasarle el mouse.
 - **Dibujos y detalles con el color del esmalte elegido:** el dibujo y el pincel usan el frasco que tengas elegido (si queda casi igual al de la uña, se corre solo para que se vea).
+- **Francesas:** en Dibujos van primero: Francesa, Francesa V, Francesa doble, Francesa fina y Media luna. Para la clásica: esmalte rosa bebé en las uñas y después Francesa con el esmalte Leche (blanco). En las francesas un color clarito sobre una base clara se respeta (blanco sobre rosa); solo se corre si casi no se vería.
 
 ## Correrlo / modificarlo
 

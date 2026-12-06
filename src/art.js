@@ -45,8 +45,8 @@ const dist = (a, b) => {
     return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
 };
 /** Si el dibujo quedaría casi del mismo color que la uña, lo corre hacia oscuro o claro para que se vea. */
-export function contrastWith(color, base) {
-    if (dist(color, base) > 95) return color;
+export function contrastWith(color, base, min = 95) {
+    if (dist(color, base) > min) return color;
     return luma(base) > 0.55 ? mix(color, '#2a1640', 0.62) : mix(color, '#ffffff', 0.7);
 }
 
@@ -196,6 +196,55 @@ export const PATTERNS = {
         ctx.closePath();
         ctx.fill();
     },
+    puntasV(ctx, W, H, c) {
+        // francesa en V
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, H * 0.2);
+        ctx.lineTo(W * 0.56, H * 0.37);
+        ctx.quadraticCurveTo(W / 2, H * 0.4, W * 0.44, H * 0.37);
+        ctx.lineTo(0, H * 0.2);
+        ctx.closePath();
+        ctx.fill();
+    },
+    puntasDoble(ctx, W, H, c) {
+        // francesa doble: una punta más finita y una línea paralela
+        ctx.fillStyle = ctx.strokeStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, H * 0.17);
+        ctx.quadraticCurveTo(W / 2, H * 0.31, 0, H * 0.17);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, H * 0.255);
+        ctx.quadraticCurveTo(W / 2, H * 0.385, W + 4, H * 0.255);
+        ctx.stroke();
+    },
+    lineaFina(ctx, W, H, c) {
+        // francesa fina: solo la línea del borde
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, H * 0.1);
+        ctx.quadraticCurveTo(W / 2, H * 0.25, W + 4, H * 0.1);
+        ctx.stroke();
+    },
+    luna(ctx, W, H, c) {
+        // media luna en la base de la uña (la francesa al revés)
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(-W * 0.04, H + 4);
+        ctx.quadraticCurveTo(W / 2, H * 0.52, W * 1.04, H + 4);
+        ctx.closePath();
+        ctx.fill();
+    },
     degradado(ctx, W, H, c) {
         const g = ctx.createLinearGradient(0, H, 0, 0);
         g.addColorStop(0, rgba(c, 0));
@@ -206,9 +255,14 @@ export const PATTERNS = {
     }
 };
 export const PATTERN_LIST = [
+    ['puntas', 'Francesa'], ['puntasV', 'Francesa V'], ['puntasDoble', 'Francesa doble'], ['lineaFina', 'Francesa fina'], ['luna', 'Media luna'],
     ['rayas', 'Rayas'], ['lunares', 'Lunares'], ['remolinos', 'Rulos'], ['cuadros', 'Cuadros'],
-    ['reja', 'Reja'], ['cruz', 'Punto cruz'], ['puntas', 'Francesa'], ['degradado', 'Degradé']
+    ['reja', 'Reja'], ['cruz', 'Punto cruz'], ['degradado', 'Degradé']
 ];
+// En las francesas lo normal es una punta clara sobre una base clara (blanco sobre rosa): solo se corrige el color si casi no se vería.
+const SOFT = new Set(['puntas', 'puntasV', 'puntasDoble', 'lineaFina', 'luna']);
+/** Color con el que se dibuja un dibujo de fondo sobre la base de la uña. */
+export const patternColor = (key, color, base) => contrastWith(color, base, SOFT.has(key) ? 40 : 95);
 
 // ------------------------------------------------------------------ detalles: perlas, strass, tachas, destello
 export const BEAD_LIST = [
@@ -512,8 +566,9 @@ export function patternSwatch(g, W, H, key, color) {
     g.arc(W / 2, H / 2, Math.min(W, H) / 2, 0, Math.PI * 2);
     g.clip();
     g.scale(W / S, H / S);
-    g.fillStyle = '#fbeee8';
+    const bg = SOFT.has(key) ? '#f3cfcb' : '#fbeee8'; // las francesas se ven sobre una base rosa suave
+    g.fillStyle = bg;
     g.fillRect(0, 0, S, S);
-    PATTERNS[key](g, S, S * 1.25, contrastWith(color, '#fbeee8'));
+    PATTERNS[key](g, S, key === 'luna' ? S : S * 1.25, patternColor(key, color, bg)); // la luna va en la base: se muestra con la uña más corta
     g.restore();
 }

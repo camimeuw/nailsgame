@@ -1,7 +1,7 @@
 import { createGame, nailName } from './game.js';
 import { SHAPES } from './shapes.js';
 import {
-    makeCanvas, POLISH, FINISHES, PATTERN_LIST, BEAD_LIST, stampBead, drawBottle, finishSwatch, patternSwatch, contrastWith, INK
+    makeCanvas, POLISH, FINISHES, PATTERN_LIST, BEAD_LIST, stampBead, drawBottle, finishSwatch, patternSwatch, patternColor, INK
 } from './art.js';
 import { createHand } from './hand.js';
 import { Design } from './design.js';
@@ -81,7 +81,7 @@ function applyTool(hit, tool, entry) {
             d.finish = state.finish;
             game.markDirty(k);
         } else if (tool === 'pattern') {
-            d.pattern = state.patternKey ? { key: state.patternKey, color: contrastWith(state.polish, d.base) } : null;
+            d.pattern = state.patternKey ? { key: state.patternKey, color: patternColor(state.patternKey, state.polish, d.base) } : null;
             game.markDirty(k);
         }
     }
