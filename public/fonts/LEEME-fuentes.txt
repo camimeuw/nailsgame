@@ -1,9 +1,9 @@
 Fuentes del juego (en WOFF2: el mismo dibujo de letras, en un formato mas liviano).
 
-From Me 2 You (Imagex, 2011) - solo el titulo "create your nails".
-  El .zip dice "Free for personal use ONLY": es de uso personal. Para vender con esta fuente en una tienda hay que
-  pedirle la licencia comercial a quien la hizo o cambiarla por una de licencia libre.
+Libre Franklin Bold Italic (The Libre Franklin Project Authors) - solo el titulo "create your nails" y "my nails" de la imagen del pedido.
+  Licencia SIL Open Font License 1.1 (ver LICENCIA-LibreFranklin-OFL.txt): se puede usar, incluso para vender.
+  Aca va recortada a las letras basicas (10 KB). Es parecida a la Franklin Gothic de Windows XP.
 
-Essays 1743 (John Stracke, 2004) - todo el texto secundario (regular e italica). Tiene tildes y ene.
+Essays 1743 (John Stracke, 2004) - el precio, los textos de la ventana del pedido y el pie de la imagen (regular e italica). Tiene tildes y ene.
   Licencia GNU LGPL (ver LICENCIA-essays1743-LGPL.txt): se puede usar, incluso para vender, y se puede
   redistribuir con esa licencia. Aca va recortada a letras latinas para que pese menos (22 y 25 KB).

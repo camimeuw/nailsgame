@@ -74,11 +74,8 @@ function applyTool(hit, tool, entry) {
         const d = state.designs[k];
         remember(entry, k);
         if (tool === 'polish') {
-            if (d.base !== state.polish) {
-                const from = d.base;
-                d.base = state.polish;
-                game.startWipe(k, from);
-            }
+            d.base = state.polish;
+            game.markDirty(k);
         } else if (tool === 'finish') {
             d.finish = state.finish;
             game.markDirty(k);
@@ -87,7 +84,6 @@ function applyTool(hit, tool, entry) {
             game.markDirty(k);
         }
     }
-    game.burst(hit.i, hit.x, hit.y);
 }
 
 let strokeLast = null;
@@ -120,7 +116,6 @@ function placeBead(hit) {
     remember(entry, hit.i);
     stampBead(state.designs[hit.i].ink.getContext('2d'), state.bead, hit.x, hit.y, beadScale());
     game.markDirty(hit.i);
-    game.burst(hit.i, hit.x, hit.y);
     commit(entry);
 }
 
@@ -512,7 +507,7 @@ function wire() {
 async function start() {
     try {
         wire();
-        game = createGame({ canvas: $('#gl'), stage: $('#stage'), lace: $('#lace'), designs: state.designs, shapeKey: state.shape });
+        game = createGame({ canvas: $('#gl'), stage: $('#stage'), designs: state.designs, shapeKey: state.shape });
         buildShapes();
         refresh();
         syncUndo();

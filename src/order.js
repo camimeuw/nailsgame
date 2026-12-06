@@ -25,36 +25,37 @@ export function orderText(state, extra = {}) {
     return lines.join('\n');
 }
 
-// La tarjeta con el diseño: la blonda con las 10 uñas sobre el fondo rosa, con las fuentes del juego
+// La tarjeta con el diseño: las 10 uñas sobre el color del lienzo, con las fuentes del juego
 async function renderCard(game, state) {
     await Promise.all([
-        document.fonts.load('48px "From Me 2 You"', 'my nails').catch(() => {}),
+        document.fonts.load('italic 700 48px "Libre Franklin"', 'my nails').catch(() => {}),
         document.fonts.load('28px "Essays 1743"', 'Almendra uñas').catch(() => {})
     ]);
-    const shot = game.capture();
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#3a6ea5';
+    const shot = game.capture(paper);
     const W = 1200;
     const pad = 56;
-    const head = 236;
+    const head = 190;
     const imgW = W - pad * 2;
     const imgH = Math.round((imgW * shot.height) / shot.width);
     const H = head + imgH + 128;
     const c = makeCanvas(W, H);
     const g = c.getContext('2d');
-    g.fillStyle = '#E8C9CE';
+    g.fillStyle = paper;
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#3b2430';
     g.textAlign = 'center';
-    g.font = '150px "From Me 2 You", "Brush Script MT", cursive';
-    g.fillText('my nails', W / 2, 150);
-    // bandeja: la blonda con las 10 uñas
+    g.lineJoin = 'round';
+    g.font = 'italic 700 112px "Libre Franklin", "Franklin Gothic Medium", "Trebuchet MS", sans-serif';
+    g.fillStyle = 'rgba(0,20,70,.55)';
+    g.fillText('my nails', W / 2 + 4, 138 + 5);
+    g.fillStyle = '#ffffff';
+    g.fillText('my nails', W / 2, 138);
     g.drawImage(shot, pad, head, imgW, imgH);
     g.font = '64px "Essays 1743", Georgia, serif';
     const caption = `${SHAPES[state.shape].label}, set de diez uñas`;
-    g.lineJoin = 'round';
-    g.lineWidth = 14;
-    g.strokeStyle = 'rgba(232,201,206,.9)';
-    g.strokeText(caption, W / 2, H - 50);
-    g.fillStyle = '#3b2430';
+    g.fillStyle = 'rgba(0,20,70,.55)';
+    g.fillText(caption, W / 2 + 3, H - 50 + 3);
+    g.fillStyle = '#ffffff';
     g.fillText(caption, W / 2, H - 50);
     return c;
 }

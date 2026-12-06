@@ -1,20 +1,17 @@
-import { SHAPES, FINGER, nailPath, nailHalf } from './shapes.js';
+import { SHAPES, FINGER, nailPath } from './shapes.js';
 import { makeCanvas, luma, mix, rgba } from './art.js';
 
 // Canvas 2D puro: no hay WebGL que se pueda romper ni motor que cargar.
-// Solo se vuelve a dibujar cuando algo cambia (pintar, mover el dedo/mouse, animaciones).
-
-// El óvalo de la blonda (public/lace.webp), como fracción de la bandeja: centro y semiejes.
-// Las uñas se agrandan hasta casi tocar el borde de ese óvalo y quedan centradas adentro.
-export const OVAL = { cx: 0.494, cy: 0.4975, a: 0.372, b: 0.318 };
+// Solo se vuelve a dibujar cuando algo cambia (pintar, mover el dedo/mouse).
 
 export const nailName = (i) => `${FINGER[i % 5].name} ${i < 5 ? 'izq.' : 'der.'}`;
 
 const TEXU = 210; // px de textura por "unidad" (el ancho del pulgar)
-const GAP = 0.17; // espacio entre uñas
+const GAP = 0.17; // espacio mínimo entre uñas (en anchos de pulgar)
+const GAP_MAX = 0.5; // y lo más que se separan si sobra lugar a lo ancho
 const SPARKS = 110;
 
-export function createGame({ canvas, stage, lace, designs, shapeKey }) {
+export function createGame({ canvas, stage, designs, shapeKey }) {
     const ctx = canvas.getContext('2d');
     const hit = makeCanvas(2, 2).getContext('2d');
     hit.lineWidth = 18;
@@ -27,7 +24,6 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
     let last = performance.now();
     const t0 = last;
     const light = { x: -0.35, y: -0.25, tx: -0.35, ty: -0.25, intro: true };
-    let particles = [];
     let hover = -1;
     let still = false; // para sacar la foto del set sin movimientos
 
@@ -59,47 +55,41 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
         layout();
     }
 
-    function layout() {
+    // Acomoda las 10 uñas lo más grandes posible en un lienzo de w x h (las dos manos, una arriba de la otra).
+    // Devuelve el tamaño U (px por ancho de pulgar) y la posición de cada uña.
+    function place(w, h) {
         const Lr = SHAPES[shape].Lr;
-        const gapY = 0.34; // aire entre las dos manos
-        const ex = OVAL.a * cw;
-        const ey = OVAL.b * ch;
-        // Con una separación horizontal gx entre dedos: posiciones con U = 1 (centro de las 10 uñas en 0, 0) y
-        // cuánto se pueden agrandar sin salirse del óvalo (se miden los bordes reales de cada uña).
-        const fit = (gx) => {
-            const rowW = FINGER.reduce((a, f) => a + f.w, 0) + gx * 4;
-            let worst = 1e-6;
-            const pos = nails.map((n) => {
-                let x = -rowW / 2;
-                for (let k = 0; k < n.i % 5; k++) x += FINGER[k].w + gx;
-                const base = n.hand ? Lr + gapY / 2 : -gapY / 2;
-                const p = { x, base, w: n.f.w, h: Lr * n.f.l };
-                for (let k = 0; k <= 8; k++) {
-                    const t = k / 8;
-                    const hw = nailHalf(shape, t, p.w, p.h) * p.w;
-                    const y = base - t * p.h;
-                    for (const px of [x + p.w / 2 - hw, x + p.w / 2 + hw]) worst = Math.max(worst, (px / ex) ** 2 + (y / ey) ** 2);
-                }
-                return p;
-            });
-            return { U: 1.05 / Math.sqrt(worst), pos };
-        };
-        // el óvalo es apaisado: los dedos se separan todo lo que se pueda sin achicar las uñas
-        let best = fit(GAP);
-        const U0 = best.U;
-        for (let gx = GAP + 0.05; gx <= 1.4; gx += 0.05) {
-            const f = fit(gx);
-            if (f.U < U0 * 0.985) break;
-            best = f;
-        }
-        U = Math.max(10, best.U);
-        const cx = OVAL.cx * cw;
-        const cy = OVAL.cy * ch;
+        const gapY = 0.3; // aire entre las dos manos
+        const fingersW = FINGER.reduce((a, f) => a + f.w, 0);
+        const mx = Math.max(8, w * 0.025); // márgenes: dejan lugar a la sombra
+        const mt = Math.max(8, h * 0.025);
+        const mb = Math.max(26, h * 0.07); // abajo queda lugar para el cartelito
+        const totalH = 2 * Lr + gapY;
+        const Uh = (h - mt - mb) / totalH;
+        const Uw = (w - 2 * mx) / (fingersW + GAP * 4);
+        const Ux = Math.max(10, Math.min(Uh, Uw));
+        // si sobra ancho, los dedos se separan un poco (sin pasarse)
+        const gx = Math.min(GAP_MAX, Math.max(GAP, ((w - 2 * mx) / Ux - fingersW) / 4));
+        const rowW = fingersW + gx * 4;
+        const left = (w - rowW * Ux) / 2;
+        const top = mt + (h - mt - mb - totalH * Ux) / 2;
+        const pos = nails.map((n) => {
+            let x = 0;
+            for (let k = 0; k < n.i % 5; k++) x += FINGER[k].w + gx;
+            const base = n.hand ? Lr + gapY / 2 : -gapY / 2;
+            const nh = Lr * n.f.l;
+            return { x: left + x * Ux, y: top + (base - nh + Lr + gapY / 2) * Ux };
+        });
+        return { U: Ux, pos };
+    }
+
+    function layout() {
+        const r = place(cw, ch);
+        U = r.U;
         nails.forEach((n, i) => {
-            const p = best.pos[i];
             n.s = U / TEXU;
-            n.x = cx + p.x * U;
-            n.y = cy + (p.base - p.h) * U;
+            n.x = r.pos[i].x;
+            n.y = r.pos[i].y;
         });
     }
 
@@ -249,9 +239,9 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
     }
 
     // ------------------------------------------------------------------ dibujar todo
-    function paint(g, scale, { shadows = true } = {}) {
+    function paint(g, scale, { shadows = true, w = cw, h = ch } = {}) {
         g.setTransform(scale, 0, 0, scale, 0, 0);
-        g.clearRect(0, 0, cw, ch);
+        g.clearRect(0, 0, w, h);
         for (const n of nails) {
             const pw = n.w * n.s;
             const ph = n.h * n.s;
@@ -262,7 +252,7 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
             g.translate(-pw / 2, -ph - 3 * k);
             g.scale(n.s, n.s);
             if (shadows) {
-                g.shadowColor = 'rgba(120,58,78,.36)';
+                g.shadowColor = 'rgba(8,24,64,.42)';
                 g.shadowBlur = (7 + 6 * k) * scale;
                 g.shadowOffsetY = (3.5 + 3 * k) * scale;
             }
@@ -274,28 +264,12 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
             g.restore();
             g.restore();
         }
-        for (const p of particles) {
-            const a = 1 - p.t / p.life;
-            g.save();
-            g.translate(p.x, p.y);
-            g.rotate(p.rot);
-            g.globalAlpha = Math.max(0, a);
-            g.fillStyle = p.c;
-            const r = p.r * (0.5 + 0.5 * a);
-            g.beginPath();
-            g.moveTo(0, -r); g.quadraticCurveTo(r * 0.14, -r * 0.14, r, 0);
-            g.quadraticCurveTo(r * 0.14, r * 0.14, 0, r); g.quadraticCurveTo(-r * 0.14, r * 0.14, -r, 0);
-            g.quadraticCurveTo(-r * 0.14, -r * 0.14, 0, -r);
-            g.fill();
-            g.restore();
-        }
     }
 
-    // ------------------------------------------------------------------ animación (solo cuando hace falta)
+    // ------------------------------------------------------------------ redibujar (solo cuando hace falta)
     function invalidate() {
         if (!raf) raf = requestAnimationFrame(frame);
     }
-    const WIPE_SECS = 0.42;
     function frame(now) {
         raf = 0;
         const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
@@ -315,12 +289,6 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
             more = true;
         }
         for (const n of nails) {
-            if (n.design.wipe) {
-                n.design.wipe.t += dt / WIPE_SECS;
-                if (n.design.wipe.t >= 1) n.design.wipe = null;
-                n.dirty = true;
-                more = true;
-            }
             if (n.dirty) {
                 compose(n);
                 n.dirty = false;
@@ -330,11 +298,6 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
                 n.hov += (target - n.hov) * Math.min(1, dt * 14);
                 more = true;
             } else n.hov = target;
-        }
-        if (particles.length) {
-            particles = particles.filter((p) => (p.t += dt) < p.life);
-            particles.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; p.rot += dt * 3; });
-            if (particles.length) more = true;
         }
         paint(ctx, dpr);
         if (more) invalidate();
@@ -370,36 +333,25 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
         return null;
     }
 
-    function burst(i, x, y) {
-        const n = nails[i];
-        const sx = n.x + (x ?? n.w / 2) * n.s;
-        const sy = n.y + (y ?? n.h * 0.45) * n.s;
-        const cols = ['#ffffff', '#ffd6ec', '#e3f6ff', '#fff3b0'];
-        for (let k = 0; k < 9; k++) {
-            const a = Math.random() * Math.PI * 2;
-            const v = 30 + Math.random() * 55;
-            particles.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 25, t: 0, life: 0.55 + Math.random() * 0.35, r: 4 + Math.random() * 5, rot: Math.random() * 3, c: cols[k % 4] });
-        }
-        invalidate();
-    }
-
-    function capture() {
+    // La foto del set: siempre con la misma proporción (no depende del tamaño de la pantalla) y sobre el color del lienzo.
+    function capture(bg) {
         nails.forEach((n) => { if (n.dirty) { compose(n); n.dirty = false; } });
-        const scale = Math.max(2, dpr);
-        const c = makeCanvas(cw * scale, ch * scale);
+        const W = 1000;
+        const H = Math.round(W * (SHAPES[shape].Lr > 2.1 ? 0.92 : 0.8));
+        const scale = 2;
+        const c = makeCanvas(W * scale, H * scale);
         const g = c.getContext('2d');
-        g.fillStyle = '#E8C9CE';
+        g.fillStyle = bg;
         g.fillRect(0, 0, c.width, c.height);
-        if (lace && lace.complete && lace.naturalWidth) g.drawImage(lace, 0, 0, c.width, c.height);
-        const keepHov = nails.map((n) => n.hov);
+        const keep = nails.map((n) => ({ x: n.x, y: n.y, s: n.s, hov: n.hov }));
         const keepLight = { x: light.x, y: light.y };
+        const r = place(W, H);
+        nails.forEach((n, i) => { n.x = r.pos[i].x; n.y = r.pos[i].y; n.s = r.U / TEXU; });
         still = true;
         light.x = -0.3; light.y = -0.2;
-        const tmp = makeCanvas(c.width, c.height);
-        paint(tmp.getContext('2d'), scale);
-        g.drawImage(tmp, 0, 0);
+        paint(g, scale, { w: W, h: H });
         still = false;
-        nails.forEach((n, k) => { n.hov = keepHov[k]; });
+        nails.forEach((n, i) => Object.assign(n, keep[i]));
         light.x = keepLight.x; light.y = keepLight.y;
         return c;
     }
@@ -413,15 +365,9 @@ export function createGame({ canvas, stage, lace, designs, shapeKey }) {
         nails,
         invalidate,
         pick,
-        burst,
         capture,
         resize,
         markDirty(i) { nails[i].dirty = true; invalidate(); },
-        startWipe(i, from) {
-            nails[i].design.wipe = { from, t: 0 };
-            nails[i].dirty = true;
-            invalidate();
-        },
         setShape(key) {
             shape = key;
             build();
