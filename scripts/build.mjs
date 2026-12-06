@@ -1,0 +1,27 @@
+// Arma UN solo archivo HTML con todo adentro (JS, estilos y fuentes).
+// Se abre con doble clic, se sube a cualquier hosting o se manda por WhatsApp: no necesita servidor.
+import { build } from 'esbuild';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+
+const js = (await build({
+    entryPoints: ['src/main.js'],
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: 'es2019',
+    write: false
+})).outputFiles[0].text;
+
+let html = readFileSync('index.html', 'utf8');
+html = html.replace(/url\('\/(fonts\/[^']+)'\)/g, (_, file) => {
+    const b64 = readFileSync(`public/${file}`).toString('base64');
+    return `url('data:font/ttf;base64,${b64}')`;
+});
+const tag = '<script type="module" src="/src/main.js"></script>';
+if (!html.includes(tag)) throw new Error('No encontré el <script> de entrada en index.html');
+html = html.replace(tag, () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script>`);
+
+mkdirSync('dist', { recursive: true });
+writeFileSync('dist/index.html', html);
+copyFileSync('dist/index.html', 'disena-tus-unas.html');
+console.log(`listo: dist/index.html y disena-tus-unas.html (${(html.length / 1024).toFixed(0)} KB)`);

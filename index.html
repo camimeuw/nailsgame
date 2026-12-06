@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4b4335">
+<title>Diseñá tus uñas</title>
+<style>
+@font-face { font-family: 'In My Closet'; src: url('/fonts/in-my-closet.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Goodbye Crewel World'; src: url('/fonts/goodbye-crewel-world.ttf') format('truetype'); font-display: swap; }
+:root {
+  --title: 'In My Closet', 'Trebuchet MS', system-ui, sans-serif;
+  --text: 'Goodbye Crewel World', 'Trebuchet MS', system-ui, sans-serif;
+
+  --felt: #4b4335;
+  --felt-deep: #342e24;
+  --paper: #fdfcfa;
+  --paper-2: #ebe7de;
+  --ink: #1c1a1f;
+  --mint: #8fdcc8;
+  --pink: #f4a8c7;
+  --peri: #9b9be3;
+  --cream: #f6efe2;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--felt-tex, none), radial-gradient(ellipse at 50% 35%, #5a5141, var(--felt) 55%, var(--felt-deep));
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2.5px solid var(--mint); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+#app {
+  height: 100vh; height: 100dvh;
+  max-width: 600px; margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  display: grid; gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-areas: "head" "shapes" "stage" "tools" "dock";
+}
+
+/* ---------- título ---------- */
+header {
+  grid-area: head; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; min-width: 0;
+  grid-template-areas: "t t" "s b" "p b";
+}
+h1 {
+  grid-area: t; margin: 0 0 2px; font-family: var(--title); font-weight: 400; text-transform: lowercase;
+  font-size: clamp(26px, 9.5vw, 54px); line-height: 1; letter-spacing: .03em; white-space: nowrap; text-align: center;
+  color: #f7cfe0;
+}
+.sub { grid-area: s; margin: 0; font-size: 20px; line-height: 1.05; color: var(--cream); align-self: end; }
+.price { grid-area: p; font-size: 17px; line-height: 1.05; color: var(--cream); align-self: start; }
+.price b { font-size: 22px; font-weight: 400; margin-left: 2px; }
+.tagwrap { grid-area: b; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.tag {
+  position: relative; display: block; padding: 8px 16px 8px 31px; background: var(--pink); color: var(--ink);
+  font-size: 20px; line-height: 1.1; white-space: nowrap;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+}
+.tag::before { content: ""; position: absolute; left: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--felt); box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+.tag:active { transform: translateY(1px); }
+
+/* ---------- formas: una cinta de papel ---------- */
+#shapes {
+  grid-area: shapes; display: flex; gap: 2px; justify-content: center; flex-wrap: wrap; padding: 5px 8px 4px;
+  background: var(--paper-tex, none), var(--paper); border-radius: 2px; box-shadow: 0 3px 8px rgba(0,0,0,.35);
+}
+.shape { display: flex; align-items: flex-end; gap: 4px; padding: 2px 8px 1px; font-size: 17px; line-height: 1.15; }
+.shape canvas { display: block; }
+.shape span { padding: 0 1px; }
+.shape.on span { background: linear-gradient(transparent 58%, var(--pink) 58%, var(--pink) 94%, transparent 94%); }
+
+/* ---------- la hoja con las 10 uñas ---------- */
+#view {
+  grid-area: stage; position: relative; width: 100%; height: min(calc((100vw - 24px) * 1.1), 45dvh); max-height: 100%;
+  background: var(--paper-tex, none), var(--paper); border-radius: 2px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.5) inset;
+}
+#view::before, #view::after { /* cinta de papel en las esquinas */
+  content: ""; position: absolute; top: -4px; width: 56px; height: 20px; z-index: 2; pointer-events: none;
+  background: rgba(143,220,200,.78); box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 100% 0, 100% 100%, 92% 92%, 86% 100%, 0 90%);
+}
+#view::before { left: -12px; transform: rotate(-40deg); }
+#view::after { right: -12px; transform: rotate(40deg); background: rgba(244,168,199,.8); }
+#gl { position: absolute; left: 0; top: 0; display: block; touch-action: none; outline: none; }
+#hint {
+  position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 6px); max-width: calc(100% - 24px);
+  padding: 3px 12px 4px; background: var(--ink); color: var(--cream); font-size: 17px; text-align: center; white-space: nowrap;
+  opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 2;
+}
+#hint.show { opacity: 1; transform: translate(-50%, 0); }
+
+#tools { grid-area: tools; display: flex; gap: 4px 16px; justify-content: center; flex-wrap: wrap; color: var(--cream); }
+#tools button { font-size: 19px; line-height: 1.2; padding: 3px 2px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: rgba(246,239,226,.45); }
+#tools button:disabled { opacity: .4; cursor: default; }
+#tools button:not(:disabled):active { opacity: .7; }
+#tools .armed { color: var(--pink); }
+#btnAll { text-decoration: none; display: inline-flex; align-items: center; }
+#btnAll::before { content: ""; width: 16px; height: 16px; border: 1.8px solid currentColor; border-radius: 2px; margin-right: 8px; flex: none; }
+#btnAll.on::before {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--pink) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--pink) 42% 58%, transparent 58%);
+}
+
+/* ---------- parte de abajo ---------- */
+#dock { grid-area: dock; display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+#left { display: none; }
+#tabs { display: grid; gap: 3px; padding: 0 4px; }
+.tab {
+  display: grid; justify-items: center; gap: 0; padding: 4px 0 3px; font-size: 16px; line-height: 1.1;
+  background: var(--paper-2); border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 8px 8px 0 0; color: #4a4640;
+}
+.tab canvas { display: block; }
+.tab.on { background: var(--paper-tex, none), var(--paper); color: var(--ink); }
+#panel {
+  padding: 8px 8px 10px; border: 1.5px solid var(--ink); border-radius: 0 0 4px 4px; background: var(--paper-tex, none), var(--paper);
+  box-shadow: 0 8px 18px rgba(0,0,0,.4); display: grid; gap: 4px; align-content: start; min-height: 0; overflow-y: auto; overflow-x: hidden;
+}
+.row { display: flex; gap: 4px 6px; align-items: flex-start; flex-wrap: wrap; justify-content: center; padding: 2px 2px 3px; }
+
+.chip { flex: none; min-width: 58px; padding: 3px 2px 2px; display: grid; justify-items: center; align-content: start; gap: 2px; font-size: 16px; line-height: 1.05; }
+.chip canvas { display: block; transition: transform .15s; }
+.chip span { max-width: 78px; padding: 0 2px; text-align: center; }
+.chip.on span { background: linear-gradient(transparent 56%, var(--mint) 56%, var(--mint) 94%, transparent 94%); }
+.chip.on canvas { transform: translateY(-4px); }
+.chip.swatch canvas { border: 1.5px solid var(--ink); border-radius: 3px; }
+.chip.size { min-width: 44px; }
+.dot { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.6px solid var(--ink); }
+.dot.on { outline: 2.5px solid var(--mint); outline-offset: 2px; }
+
+/* estante de esmaltes */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 12px 0; justify-items: stretch; padding-top: 8px; }
+.shelf .chip { position: relative; padding: 0; min-width: 0; justify-items: center; }
+.shelf .chip::after { content: ""; position: absolute; left: 0; right: 0; top: 57px; height: 2px; background: rgba(28,26,31,.7); }
+.shelf .chip canvas { position: relative; z-index: 1; }
+.shelf .chip.on canvas { transform: translateY(-7px); }
+.shelf .chip span { display: none; }
+.title { margin: 0; font-size: 24px; font-weight: 400; text-align: center; line-height: 1.1; }
+.cur { margin: 2px 0 0; text-align: center; font-size: 18px; }
+
+/* ---------- ventanas ---------- */
+#modal { position: fixed; inset: 0; z-index: 10; background: rgba(28,24,18,.7); display: grid; place-items: center; padding: 12px; }
+#modal .card {
+  max-width: 520px; width: 100%; max-height: 100%; overflow: auto; background: var(--paper-tex, none), var(--paper);
+  padding: 16px; border-radius: 3px; box-shadow: 0 14px 40px rgba(0,0,0,.55); display: grid; gap: 9px; text-align: center;
+}
+#modal h2 { margin: 0; font-family: var(--title); font-size: 38px; font-weight: 400; text-transform: lowercase; letter-spacing: .03em; line-height: 1; }
+#modal img { width: auto; max-width: 100%; max-height: 40dvh; justify-self: center; border: 1.5px solid var(--ink); border-radius: 2px; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; background: #fff; }
+#modal p { margin: 0; font-size: 18px; line-height: 1.2; }
+#modal .total { font-size: 20px; }
+#modal .total b { font-size: 30px; font-weight: 400; }
+#modal label { display: grid; gap: 3px; text-align: left; font-size: 18px; }
+#modal input, #modal textarea {
+  font: inherit; font-size: 18px; padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: 3px; background: #fff; color: var(--ink);
+  -webkit-user-select: text; user-select: text; width: 100%; resize: none;
+}
+.btns { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; align-items: center; }
+.btn { display: inline-block; padding: 8px 18px 9px; font-size: 20px; line-height: 1.1; color: var(--ink); text-decoration: none; background: var(--mint); border-radius: 2px; box-shadow: 0 2px 0 rgba(28,26,31,.55); }
+.btn.alt { background: var(--paper-2); }
+.btn.pink { background: var(--pink); }
+.btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(28,26,31,.55); }
+#fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; font-size: 22px; background: var(--felt); color: var(--cream); z-index: 20; }
+
+/* ---------- celu chico ---------- */
+@media (max-width: 560px) {
+  .shape canvas { display: none; }
+  .shape { padding: 2px 6px 1px; }
+}
+@media (max-width: 380px) {
+  .shape { padding: 2px 4px 1px; font-size: 16px; }
+  .tab { font-size: 15px; }
+  #tools { gap: 4px 12px; }
+  #tools button { font-size: 17px; }
+}
+
+/* celus de pantalla baja: menos encabezado, más lugar para el panel */
+@media (max-height: 720px) and (max-width: 699px) {
+  #app { gap: 6px; padding-top: 6px; }
+  header { grid-template-areas: "t t" "p b"; }
+  .sub { display: none; }
+  .price { align-self: center; }
+  #view { height: min(calc((100vw - 24px) * 1.1), 39dvh); }
+  .shape { font-size: 15.5px; padding: 1px 5px; }
+  #shapes { padding: 3px 6px 2px; }
+  .tab { font-size: 15px; padding-top: 3px; }
+}
+
+/* ---------- compu y tablet acostada ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  #app {
+    max-width: 1340px; padding: 16px clamp(12px, 1.8vw, 24px) 18px; gap: 10px clamp(12px, 1.8vw, 24px);
+    grid-template-columns: clamp(200px, 21vw, 270px) minmax(0, 1fr) clamp(225px, 24vw, 310px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "head head head" "left shapes dock" "left stage dock" "left tools dock";
+  }
+  header { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "t s p b"; gap: 22px; }
+  h1 { font-size: clamp(36px, 4.8vw, 64px); text-align: left; margin: 0; }
+  .price { align-self: center; }
+  .sub { font-size: 21px; }
+  #left {
+    grid-area: left; display: grid; gap: 10px; align-content: start; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    background: var(--paper-tex, none), var(--paper); border-radius: 3px; box-shadow: 0 10px 22px rgba(0,0,0,.45); padding: 14px 8px 16px;
+  }
+  #shapes { grid-area: shapes; }
+  #view { grid-area: stage; height: 100%; max-height: none; }
+  #tools { grid-area: tools; }
+  #dock { grid-area: dock; align-content: start; grid-template-rows: auto auto; align-self: start; }
+  #panel { min-height: 0; }
+}
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 560px) {
+  #app { padding-top: 8px; padding-bottom: 8px; gap: 6px 12px; }
+  h1 { font-size: 36px; }
+  .sub { display: none; }
+  .tag { font-size: 18px; padding: 6px 14px 6px 29px; }
+  #left { padding: 8px 4px 10px; }
+  .title { font-size: 20px; }
+  #tools button { font-size: 17px; }
+  #hint { font-size: 15px; }
+  .tab span { display: none; }
+  .tab { padding: 5px 0 4px; }
+}
+@media (pointer: coarse) { .dot { width: 36px; height: 36px; } .chip.size { min-width: 48px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>create your nails</h1>
+    <p class="sub">Diseñá tus uñas</p>
+    <div class="price" id="price" hidden></div>
+    <div class="tagwrap"><button class="tag" id="btnBuy" type="button">Comprar mi set</button></div>
+  </header>
+
+  <nav id="shapes" aria-label="Forma de la uña"></nav>
+
+  <aside id="left" aria-label="Esmaltes"></aside>
+
+  <main id="view">
+    <canvas id="gl" aria-label="Tus 10 uñas: tocá una para pintarla"></canvas>
+    <div id="hint" role="status"></div>
+  </main>
+
+  <div id="tools">
+    <button id="btnAll" type="button" aria-pressed="false">las 10 juntas</button>
+    <button id="btnUndo" type="button" disabled>deshacer</button>
+    <button id="btnClear" type="button"><span>borrar todo</span></button>
+  </div>
+
+  <section id="dock">
+    <nav id="tabs" role="tablist"></nav>
+    <div id="panel"></div>
+  </section>
+</div>
+
+<div id="modal" hidden>
+  <div class="card" id="modalCard"></div>
+</div>
+<div id="fail" hidden>No pudimos abrir el juego en este navegador. Probá con Chrome o Safari actualizados.</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
