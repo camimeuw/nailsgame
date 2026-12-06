@@ -3,6 +3,7 @@ import { SHAPES } from './shapes.js';
 import {
     makeCanvas, POLISH, FINISHES, PATTERN_LIST, BEAD_LIST, stampBead, drawBottle, finishSwatch, patternSwatch, contrastWith, INK
 } from './art.js';
+import { createHand } from './hand.js';
 import { Design } from './design.js';
 import { openOrder } from './order.js';
 import { SHOP } from './config.js';
@@ -187,6 +188,13 @@ function wirePointer() {
     canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('pointerleave', () => { if (!ptr) game.setHover(-1); });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // la mano que sostiene el esmalte (solo con mouse)
+    hand = createHand({ root: $('#hand'), bottle: $('#handBottle'), canvas });
+    canvas.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') hand.enter(ev.clientX, ev.clientY); });
+    canvas.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') hand.move(ev.clientX, ev.clientY); });
+    canvas.addEventListener('pointerleave', () => hand.leave());
+    syncHand();
 }
 
 // ------------------------------------------------------------------ interfaz
@@ -428,6 +436,15 @@ function refresh() {
     const b = $('#btnAll');
     b.classList.toggle('on', state.all);
     b.setAttribute('aria-pressed', state.all);
+    syncHand();
+}
+
+// la mano sostiene el frasco con el color elegido (para el esmalte, los dibujos y el pincel; no para acabados, perlas ni goma)
+let hand = null;
+function syncHand() {
+    if (!hand) return;
+    const uses = state.tool === 'polish' || state.tool === 'pattern' || (state.tool === 'brush' && !state.eraser);
+    hand.sync(state.polish, uses);
 }
 
 // ---------- mensaje flotante

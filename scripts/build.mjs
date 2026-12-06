@@ -19,6 +19,7 @@ html = html.replace(/url\('\/(fonts\/[^']+)'\)/g, (_, file) => {
     return `url('data:${mime};base64,${b64}')`;
 });
 html = html.replace(/url\('\/(bliss\.webp)'\)/g, (_, file) => `url('data:image/webp;base64,${readFileSync(`public/${file}`).toString('base64')}')`);
+html = html.replace(/src="\/([\w.-]+\.webp)"/g, (_, file) => `src="data:image/webp;base64,${readFileSync(`public/${file}`).toString('base64')}"`);
 const tag = '<script type="module" src="/src/main.js"></script>';
 if (!html.includes(tag)) throw new Error('No encontré el <script> de entrada en template.html');
 html = html.replace(tag, () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script>`);
