@@ -4,14 +4,14 @@ import { mix } from './art.js';
 // La mano es una foto; el pincel de color se dibuja por código encima, saliendo del extremo de la tapa que sostiene,
 // y la punta del pincel es la punta del cursor. En reposo no corre nada: solo se mueve con transform cuando se mueve el mouse.
 // Medidas en px de la foto (que mide 344 x 311; en pantalla se muestra a la mitad).
-const PADL = 16; // lugar a la izquierda de la foto para que entre la punta del pincel
+const PADL = 6; // lugar a la izquierda de la foto para que entre la punta del pincel
 const IMG_W = 344;
 const H = 311;
 const W = PADL + IMG_W;
 const SCALE = 0.5; // px de pantalla por px de la foto
-const X0 = 40; // extremo de la tapa, de donde sale el pincel
-const Y0 = 82;
-const ANG = Math.atan2(0.636, -0.772); // para dónde apunta (la misma línea que la tapa)
+const X0 = 51; // centro del extremo de la tapa, de donde sale el pincel
+const Y0 = 83;
+const ANG = Math.atan2(0.839, -0.545); // para dónde apunta: la misma línea que los bordes largos de la tapa (unos 57° hacia abajo)
 const TIP = 58.5; // largo del pincel hasta la punta
 // la punta, que es donde se pinta
 const HX = (PADL + X0 + Math.cos(ANG) * TIP) * SCALE;
