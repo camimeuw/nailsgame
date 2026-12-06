@@ -1,11 +1,9 @@
-Fuentes del juego (todas en WOFF2, que es solo otro formato del mismo dibujo de letras, más liviano).
+Fuentes del juego (en WOFF2: el mismo dibujo de letras, en un formato mas liviano).
 
-From Me 2 You (Imagex, 2011) - titulo "create your nails".
+From Me 2 You (Imagex, 2011) - solo el titulo "create your nails".
   El .zip dice "Free for personal use ONLY": es de uso personal. Para vender con esta fuente en una tienda hay que
   pedirle la licencia comercial a quien la hizo o cambiarla por una de licencia libre.
 
-Midnight Constellations (SharaWeber, 2016) - todo el texto secundario (botones, rotulos, pedido).
-  El .zip no trae licencia: confirmar que permita uso comercial antes de vender.
-  La fuente original no trae tildes ni la ene (a e i o u n, signos de apertura). Para poder escribir en castellano se armaron
-  esas letras con las mismas curvas de la fuente (letra base + su propia comilla o virgulilla): ver scripts/agregar-tildes.py.
-  Es una version modificada del archivo: si la licencia no permite modificarla, hay que pedir permiso o usar otra.
+Essays 1743 (John Stracke, 2004) - todo el texto secundario (regular e italica). Tiene tildes y ene.
+  Licencia GNU LGPL (ver LICENCIA-essays1743-LGPL.txt): se puede usar, incluso para vender, y se puede
+  redistribuir con esa licencia. Aca va recortada a letras latinas para que pese menos (22 y 25 KB).

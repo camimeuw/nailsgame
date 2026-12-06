@@ -29,7 +29,7 @@ export function orderText(state, extra = {}) {
 async function renderCard(game, state) {
     await Promise.all([
         document.fonts.load('48px "From Me 2 You"', 'my nails').catch(() => {}),
-        document.fonts.load('28px "Midnight Constellations"', 'Almendra uñas').catch(() => {})
+        document.fonts.load('28px "Essays 1743"', 'Almendra uñas').catch(() => {})
     ]);
     const shot = game.capture();
     const W = 1200;
@@ -42,19 +42,19 @@ async function renderCard(game, state) {
     const g = c.getContext('2d');
     g.fillStyle = '#E8C9CE';
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#2b2236';
+    g.fillStyle = '#3b2430';
     g.textAlign = 'center';
     g.font = '150px "From Me 2 You", "Brush Script MT", cursive';
     g.fillText('my nails', W / 2, 150);
     // bandeja: la blonda con las 10 uñas
     g.drawImage(shot, pad, head, imgW, imgH);
-    g.font = '62px "Midnight Constellations", "Trebuchet MS", sans-serif';
-    const caption = `${SHAPES[state.shape].label} - set de 10 uñas`;
+    g.font = '64px "Essays 1743", Georgia, serif';
+    const caption = `${SHAPES[state.shape].label}, set de diez uñas`;
     g.lineJoin = 'round';
     g.lineWidth = 14;
-    g.strokeStyle = 'rgba(255,255,255,.7)';
+    g.strokeStyle = 'rgba(232,201,206,.9)';
     g.strokeText(caption, W / 2, H - 50);
-    g.fillStyle = '#2b2236';
+    g.fillStyle = '#3b2430';
     g.fillText(caption, W / 2, H - 50);
     return c;
 }

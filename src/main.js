@@ -448,7 +448,7 @@ function hintText() {
         case 'brush': t = state.eraser ? 'Pasá el dedo para borrar' : `Dibujá en ${color} sobre la uña`; break;
         default: t = 'Tocá o arrastrá sobre las uñas';
     }
-    return t + (state.all && MULTI.has(state.tool) ? ' - a las 10' : '');
+    return t + (state.all && MULTI.has(state.tool) ? ', a las diez' : '');
 }
 let hintTimer;
 function showHint(text) {
@@ -489,15 +489,15 @@ function wire() {
     $('#btnAll').addEventListener('click', () => {
         state.all = !state.all;
         refresh();
-        showHint(state.all ? 'Esmalte, acabado y dibujo van a las 10 uñas' : 'Ahora pintás una uña por vez');
+        showHint(state.all ? 'Esmalte, acabado y dibujo van a las diez uñas' : 'Ahora pintás una uña por vez');
     });
     $('#btnBuy').addEventListener('click', () => openOrder({ game, state }));
     desktopQuery.addEventListener('change', refresh);
     const price = $('#price');
     if (SHOP.price != null) {
         price.hidden = false;
-        price.innerHTML = `set de 10 uñas <b>${SHOP.currency}${SHOP.price}</b>`;
-        $('#btnBuy').innerHTML = `Comprar mi set<span class="bp">${SHOP.currency}${SHOP.price}</span>`;
+        price.innerHTML = `set de diez uñas <b>${SHOP.currency}${SHOP.price}</b>`;
+        $('#btnBuy').textContent = 'Comprar mi set';
     } else {
         $('#btnBuy').textContent = 'Pedir mi set';
     }
