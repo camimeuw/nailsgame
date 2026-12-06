@@ -91,6 +91,30 @@ export async function openOrder({ game, state }) {
     $('#oClose').addEventListener('click', close);
     modal.onclick = (e) => { if (e.target === modal) close(); };
 
+    // Si la página corre dentro de un visor que no deja descargar con un link (como el de Claude),
+    // se guarda con su propio guardado; en un navegador normal el <a download> de siempre.
+    let viewerSave = null;
+    if (window.claude && typeof window.claude.use === 'function') {
+        Promise.resolve(window.claude.use('downloads')).then((d) => { viewerSave = d; }, () => {});
+    }
+    const saveImage = async () => {
+        if (viewerSave) {
+            try {
+                await viewerSave.save({ filename: 'mis-unas.png', data: blob });
+                return true;
+            } catch {
+                return false;
+            }
+        }
+        $('#oSave').click();
+        return true;
+    };
+    $('#oSave').addEventListener('click', (e) => {
+        if (!viewerSave) return; // navegador normal: baja el link
+        e.preventDefault();
+        saveImage().then((ok) => say(ok ? 'Listo, se guardó la imagen.' : 'No se guardó la imagen.'));
+    });
+
     $('#oSend').addEventListener('click', async () => {
         const text = orderText(state, { name: $('#oName').value.trim(), notes: $('#oNotes').value.trim() });
         // 1) celu: menú de compartir con imagen + texto (ahí elegís WhatsApp, Instagram, etc.)
@@ -105,18 +129,21 @@ export async function openOrder({ game, state }) {
         }
         // 2) WhatsApp de la tienda (si está configurado) + bajar la imagen para adjuntarla
         if (SHOP.whatsapp) {
-            $('#oSave').click();
+            saveImage();
             window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
             say('Se abrió WhatsApp. Adjuntá la imagen que se descargó.');
             return;
         }
         // 3) sin nada de eso: bajamos la imagen y copiamos el pedido
-        $('#oSave').click();
+        let copied = Promise.resolve(false);
         try {
-            await navigator.clipboard.writeText(text);
-            say('Se descargó la imagen y se copió tu pedido. ¡Pegalo donde se lo vas a mandar!');
-        } catch {
-            say('Se descargó la imagen de tu diseño.');
-        }
+            copied = navigator.clipboard.writeText(text).then(() => true, () => false);
+        } catch { /* sin portapapeles */ }
+        const saved = await saveImage();
+        const ok = await copied;
+        if (saved && ok) say('Se descargó la imagen y se copió tu pedido. ¡Pegalo donde se lo vas a mandar!');
+        else if (saved) say('Se descargó la imagen de tu diseño.');
+        else if (ok) say('Se copió tu pedido. La imagen no se guardó: tocá "Guardar imagen".');
+        else say('No se pudo guardar. Probá con "Guardar imagen".');
     });
 }
