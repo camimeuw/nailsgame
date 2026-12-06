@@ -5,13 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
-    "preview": "vite preview --host"
+    "build": "node scripts/build.mjs"
   },
-  "dependencies": {
-    "playcanvas": "2.24.3"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "esbuild": "^0.25.0"
   }
 }

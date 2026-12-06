@@ -1,6 +1,4 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
-    base: './', // funciona en cualquier carpeta o hosting
-    build: { target: 'es2020', chunkSizeWarningLimit: 1500 }
-});
+// Solo para desarrollo (npm run dev). El archivo final lo arma scripts/build.mjs.
+export default defineConfig({ base: './' });

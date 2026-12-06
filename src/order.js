@@ -1,14 +1,14 @@
 import { SHOP } from './config.js';
-import { SHAPES } from './nailMesh.js';
-import { FINGERS } from './scene.js';
-import { POLISH, FINISHES, PATTERN_LIST, makeCanvas } from './design.js';
+import { SHAPES } from './shapes.js';
+import { nailName } from './game.js';
+import { POLISH, FINISHES, PATTERN_LIST, makeCanvas, BARE } from './art.js';
 
 const $ = (sel) => document.querySelector(sel);
 const nameOf = (list, key) => (list.find((e) => e[0] === key || e[1] === key) || [])[1];
 const colorName = (hex) => (POLISH.find((p) => p[1] === hex) || ['Color personalizado'])[0];
 
 function describe(d) {
-    const bits = [colorName(d.base)];
+    const bits = [d.base === BARE ? 'sin esmalte' : colorName(d.base)];
     if (d.pattern) bits.push('dibujo ' + nameOf(PATTERN_LIST, d.pattern.key).toLowerCase());
     if (d.finish !== 'brillo') bits.push(nameOf(FINISHES, d.finish).toLowerCase());
     return bits.join(' · ');
@@ -17,7 +17,7 @@ function describe(d) {
 export function orderText(state, extra = {}) {
     const lines = [`¡Hola! Quiero pedir mi set de uñas de "${SHOP.name}" 💅`, ''];
     lines.push(`Forma: ${SHAPES[state.shape].label}`);
-    state.designs.forEach((d, i) => lines.push(`• ${FINGERS[i]}: ${describe(d)}`));
+    state.designs.forEach((d, i) => lines.push(`• ${nailName(i)}: ${describe(d)}`));
     if (SHOP.price != null) lines.push('', `Total: ${SHOP.currency}${SHOP.price}`);
     if (extra.name) lines.push('', `Nombre: ${extra.name}`);
     if (extra.notes) lines.push(`Notas / talles: ${extra.notes}`);
@@ -25,10 +25,13 @@ export function orderText(state, extra = {}) {
     return lines.join('\n');
 }
 
-// La tarjeta con el diseño: fondo pastel, título con la fuente y las 10 uñas de la bandeja
-async function renderCard(scene, state) {
-    await document.fonts.load('48px "In My Closet"').catch(() => {});
-    const shot = await scene.capture();
+// La tarjeta con el diseño: la hoja con las 10 uñas, con el título en la fuente del juego
+async function renderCard(game, state) {
+    await Promise.all([
+        document.fonts.load('48px "In My Closet"').catch(() => {}),
+        document.fonts.load('28px "Goodbye Crewel World"').catch(() => {})
+    ]);
+    const shot = game.capture();
     const W = 1200;
     const pad = 44;
     const head = 150;
@@ -37,46 +40,33 @@ async function renderCard(scene, state) {
     const H = head + imgH + 120;
     const c = makeCanvas(W, H);
     const g = c.getContext('2d');
-    g.fillStyle = '#8f90d4';
+    g.fillStyle = '#4b4335';
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#fff6ee';
-    g.strokeStyle = '#1d1722';
-    g.lineWidth = 6;
+    g.fillStyle = '#fdfcfa';
     g.beginPath();
-    rrect(g, 18, 18, W - 36, H - 36, 36);
+    rrect(g, 18, 18, W - 36, H - 36, 8);
     g.fill();
-    g.stroke();
-    g.fillStyle = '#e9d6ff';
-    g.strokeStyle = '#1d1722';
-    g.lineWidth = 8;
-    g.lineJoin = 'round';
+    g.fillStyle = '#1c1a1f';
     g.textAlign = 'center';
-    g.font = '84px "In My Closet", "Trebuchet MS", sans-serif';
-    g.strokeText('my nails', W / 2, 116);
-    g.fillText('my nails', W / 2, 116);
-    // bandeja
-    g.fillStyle = '#e1d6f8';
-    g.beginPath();
-    rrect(g, pad, head, imgW, imgH, 28);
-    g.fill();
-    g.stroke();
+    g.font = '92px "In My Closet", "Trebuchet MS", sans-serif';
+    g.fillText('my nails', W / 2, 118);
     g.drawImage(shot, pad, head, imgW, imgH);
-    g.fillStyle = '#1d1722';
-    g.font = '800 30px "Trebuchet MS", system-ui, sans-serif';
-    g.fillText(`${SHAPES[state.shape].label}  ·  set de 10 uñas`, W / 2, H - 56);
+    g.fillStyle = '#1c1a1f';
+    g.font = '34px "Goodbye Crewel World", "Trebuchet MS", sans-serif';
+    g.fillText(`${SHAPES[state.shape].label} · set de 10 uñas`, W / 2, H - 56);
     return c;
 }
 
 const rrect = (g, x, y, w, h, r) => (g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h));
 const toBlob = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'));
 
-export async function openOrder({ scene, state }) {
+export async function openOrder({ game, state }) {
     const modal = $('#modal');
     const card = $('#modalCard');
     card.innerHTML = '<h2>tu set...</h2>';
     modal.hidden = false;
 
-    const canvas = await renderCard(scene, state);
+    const canvas = await renderCard(game, state);
     const blob = await toBlob(canvas);
     const url = URL.createObjectURL(blob);
     const file = new File([blob], 'mis-unas.png', { type: 'image/png' });
