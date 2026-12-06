@@ -185,10 +185,10 @@ input[type=range]::-moz-range-thumb { width: 10px; height: 20px; background: lin
 #panel .bottlebox h2 { display: block; margin: 0 0 10px; border-radius: 3px; }
 
 /* ---------- la mano con el pincel: es el cursor (con mouse). La punta del pincel marca dónde se pinta ---------- */
-#hand { --hs: .85; position: fixed; left: 0; top: 0; z-index: 50; width: 217px; height: 156px; margin: -89.5px 0 0 -6px; display: none; pointer-events: none; transform-origin: 6px 89.5px; will-change: transform; }
+#hand { --hs: .85; position: fixed; left: 0; top: 0; z-index: 50; display: none; pointer-events: none; will-change: transform; }
 #hand.on { display: block; }
-#hand canvas { position: absolute; left: 0; top: 0; width: 217px; height: 156px; }
-#hand img { position: absolute; left: 45px; top: 0; width: 172px; height: auto; display: block; -webkit-user-drag: none; }
+#hand img { position: absolute; top: 0; width: 172px; height: auto; display: block; -webkit-user-drag: none; }
+#hand canvas { position: absolute; left: 0; top: 0; }
 html.hand, html.hand * { cursor: none !important; }
 
 /* ---------- ventanas de diálogo ---------- */
@@ -359,8 +359,8 @@ html.hand, html.hand * { cursor: none !important; }
 <div id="taskbar" aria-hidden="true"><span class="start">inicio</span><span class="task">mis uñas - Paint</span><span id="clock"></span></div>
 
 <div id="hand" aria-hidden="true">
-  <canvas id="handBrush"></canvas>
   <img src="/hand.webp" alt="" draggable="false">
+  <canvas id="handBrush"></canvas>
 </div>
 
 <div id="modal" hidden>
