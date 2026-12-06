@@ -184,11 +184,12 @@ input[type=range]::-moz-range-thumb { width: 10px; height: 20px; background: lin
 #panel .box h2 { display: none; }
 #panel .bottlebox h2 { display: block; margin: 0 0 10px; border-radius: 3px; }
 
-/* ---------- la mano que sostiene el esmalte (sigue al mouse sobre las uñas) ---------- */
-#hand { --hs: .87; position: fixed; left: -7px; top: -5px; z-index: 6; width: 172px; height: 151px; display: none; pointer-events: none; transform-origin: 7px 5px; will-change: transform; }
+/* ---------- la mano con el pincel: es el cursor (con mouse). La punta del pincel marca dónde se pinta ---------- */
+#hand { --hs: .85; position: fixed; left: 0; top: 0; z-index: 50; width: 217px; height: 156px; margin: -89.5px 0 0 -6px; display: none; pointer-events: none; transform-origin: 6px 89.5px; will-change: transform; }
 #hand.on { display: block; }
-#hand img { position: absolute; left: 0; top: 0; width: 172px; height: auto; display: block; -webkit-user-drag: none; }
-#handBottle { position: absolute; left: 24.5px; top: 38px; width: 46px; height: 66px; transform-origin: 23px 8px; transform: rotate(135deg); }
+#hand canvas { position: absolute; left: 0; top: 0; width: 217px; height: 156px; }
+#hand img { position: absolute; left: 45px; top: 0; width: 172px; height: auto; display: block; -webkit-user-drag: none; }
+html.hand, html.hand * { cursor: none !important; }
 
 /* ---------- ventanas de diálogo ---------- */
 #modal { position: fixed; inset: 0; z-index: 10; background: rgba(0, 30, 90, .4); display: grid; place-items: center; padding: 12px; }
@@ -358,7 +359,7 @@ input[type=range]::-moz-range-thumb { width: 10px; height: 20px; background: lin
 <div id="taskbar" aria-hidden="true"><span class="start">inicio</span><span class="task">mis uñas - Paint</span><span id="clock"></span></div>
 
 <div id="hand" aria-hidden="true">
-  <canvas id="handBottle"></canvas>
+  <canvas id="handBrush"></canvas>
   <img src="/hand.webp" alt="" draggable="false">
 </div>
 

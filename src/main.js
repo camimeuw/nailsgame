@@ -189,12 +189,9 @@ function wirePointer() {
     canvas.addEventListener('pointerleave', () => { if (!ptr) game.setHover(-1); });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    // la mano que sostiene el esmalte (solo con mouse)
-    hand = createHand({ root: $('#hand'), bottle: $('#handBottle'), canvas });
-    canvas.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') hand.enter(ev.clientX, ev.clientY); });
-    canvas.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') hand.move(ev.clientX, ev.clientY); });
-    canvas.addEventListener('pointerleave', () => hand.leave());
-    syncHand();
+    // la mano con el pincel del color elegido acompaña al mouse (solo con mouse)
+    hand = createHand({ root: $('#hand'), brush: $('#handBrush') });
+    hand.sync(state.polish);
 }
 
 // ------------------------------------------------------------------ interfaz
@@ -436,16 +433,10 @@ function refresh() {
     const b = $('#btnAll');
     b.classList.toggle('on', state.all);
     b.setAttribute('aria-pressed', state.all);
-    syncHand();
+    if (hand) hand.sync(state.polish);
 }
 
-// la mano sostiene el frasco con el color elegido (para el esmalte, los dibujos y el pincel; no para acabados, perlas ni goma)
 let hand = null;
-function syncHand() {
-    if (!hand) return;
-    const uses = state.tool === 'polish' || state.tool === 'pattern' || (state.tool === 'brush' && !state.eraser);
-    hand.sync(state.polish, uses);
-}
 
 // ---------- mensaje flotante
 function hintText() {
