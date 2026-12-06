@@ -15,7 +15,8 @@ const js = (await build({
 let html = readFileSync('index.html', 'utf8');
 html = html.replace(/url\('\/(fonts\/[^']+)'\)/g, (_, file) => {
     const b64 = readFileSync(`public/${file}`).toString('base64');
-    return `url('data:font/ttf;base64,${b64}')`;
+    const mime = file.endsWith('.woff2') ? 'font/woff2' : 'font/ttf';
+    return `url('data:${mime};base64,${b64}')`;
 });
 const tag = '<script type="module" src="/src/main.js"></script>';
 if (!html.includes(tag)) throw new Error('No encontré el <script> de entrada en index.html');

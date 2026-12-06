@@ -1,5 +1,5 @@
 import { SHAPES, FINGER, nailPath } from './shapes.js';
-import { makeCanvas, INK, luma, drawIronTop } from './art.js';
+import { makeCanvas, luma, mix, rgba, BARE } from './art.js';
 
 // Canvas 2D puro: no hay WebGL que se pueda romper ni motor que cargar.
 // Solo se vuelve a dibujar cuando algo cambia (pintar, mover el dedo/mouse, animaciones).
@@ -24,7 +24,6 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
     const t0 = last;
     const light = { x: -0.35, y: -0.25, tx: -0.35, ty: -0.25, intro: true };
     let particles = [];
-    let deco = null;
     let hover = -1;
     let still = false; // para sacar la foto del set sin movimientos
 
@@ -59,11 +58,11 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
     function layout() {
         const Lr = SHAPES[shape].Lr;
         const compact = cw < 560 || ch < 480; // celu: menos aire arriba y abajo
-        const top = compact ? 0.62 : 1.0;
-        const gap = compact ? 0.4 : 0.55;
-        const bottom = compact ? 0.3 : 0.4;
+        const top = compact ? 0.16 : 0.3;
+        const gap = compact ? 0.34 : 0.5;
+        const bottom = compact ? 0.16 : 0.3;
         const rowW = FINGER.reduce((a, f) => a + f.w, 0) + GAP * 4;
-        U = Math.max(10, Math.min((cw * 0.88) / rowW, ch / (top + 2 * Lr + gap + bottom)));
+        U = Math.max(10, Math.min((cw * 0.86) / rowW, ch / (top + 2 * Lr + gap + bottom)));
         const total = (top + 2 * Lr + gap + bottom) * U;
         const y0 = Math.max(0, (ch - total) / 2);
         const base0 = y0 + (top + Lr) * U;
@@ -76,25 +75,6 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
             n.x = x;
             n.y = (n.hand ? base1 : base0) - n.h * n.s;
         }
-        deco = buildDeco(y0, top);
-    }
-
-    // la hoja: puntadas en el borde y la reja de arriba
-    function buildDeco(y0, top) {
-        const c = makeCanvas(cw * dpr, ch * dpr);
-        const g = c.getContext('2d');
-        g.scale(dpr, dpr);
-        g.strokeStyle = 'rgba(143,143,214,.85)';
-        g.lineWidth = 1.7;
-        g.lineCap = 'round';
-        g.setLineDash([6, 5]);
-        g.beginPath();
-        if (g.roundRect) g.roundRect(9, 9, cw - 18, ch - 18, 4);
-        else g.rect(9, 9, cw - 18, ch - 18);
-        g.stroke();
-        g.setLineDash([]);
-        drawIronTop(g, cw / 2, y0 + 0.04 * U, Math.min(cw * 0.7, U * 4.4 * top), '#9b9be3');
-        return c;
     }
 
     // ------------------------------------------------------------------ componer la uña (sin brillos)
@@ -123,35 +103,53 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         const { w, h, design } = n;
         const f = design.finish;
         const L = light;
-        const lum = luma(design.base);
-        const gloss = { brillo: 1, mate: 0, glitter: 0.75, cromo: 1.15, perlado: 1 }[f];
-        // borde con sombra suave: da volumen
+        const base = design.base === BARE ? '#e8b9b0' : design.base;
+        const lum = luma(base);
+        const gloss = { brillo: 1, mate: 0, glitter: 0.8, cromo: 1.15, perlado: 1 }[f];
+        const shadowTone = mix(base, '#2a1440', 0.6);
+
+        // volumen: la uña es curva, así que los costados quedan más oscuros y el centro más claro
+        const cyl = g.createLinearGradient(0, 0, w, 0);
+        cyl.addColorStop(0, rgba(shadowTone, f === 'mate' ? 0.3 : 0.4));
+        cyl.addColorStop(0.17, rgba(shadowTone, 0));
+        cyl.addColorStop(0.5 + 0.12 * L.x, `rgba(255,255,255,${0.1 * (gloss || 0.5) * (0.4 + 0.6 * Math.min(1, lum * 1.4))})`);
+        cyl.addColorStop(0.83, rgba(shadowTone, 0));
+        cyl.addColorStop(1, rgba(shadowTone, f === 'mate' ? 0.34 : 0.46));
+        g.fillStyle = cyl;
+        g.fillRect(0, 0, w, h);
+        // borde del esmalte, con el tono del propio color
         g.save();
-        g.lineWidth = w * 0.13;
-        g.strokeStyle = `rgba(70,45,100,${0.05 + 0.08 * lum})`;
+        g.lineWidth = w * 0.09;
+        g.strokeStyle = rgba(shadowTone, 0.1 + 0.1 * (1 - lum));
         g.stroke(n.path);
         g.restore();
         // luz de domo del gel
-        const dome = f === 'mate' ? 0.14 : 0.36 * gloss;
-        const rg = g.createRadialGradient(w * (0.4 + 0.08 * L.x), h * (0.6 + 0.05 * L.y), 0, w * (0.4 + 0.08 * L.x), h * (0.6 + 0.05 * L.y), w * 1.0);
+        const dome = (f === 'mate' ? 0.12 : 0.34 * gloss) * (0.45 + 0.55 * Math.min(1, lum * 1.4));
+        const rg = g.createRadialGradient(w * (0.4 + 0.08 * L.x), h * (0.58 + 0.05 * L.y), 0, w * (0.4 + 0.08 * L.x), h * (0.58 + 0.05 * L.y), w * 1.0);
         rg.addColorStop(0, `rgba(255,255,255,${dome})`);
-        rg.addColorStop(0.55, `rgba(255,255,255,${dome * 0.22})`);
+        rg.addColorStop(0.55, `rgba(255,255,255,${dome * 0.2})`);
         rg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = rg;
         g.fillRect(0, 0, w, h);
         // reflejo cerca de la cutícula
         const cg = g.createLinearGradient(0, h, 0, h * 0.72);
-        cg.addColorStop(0, `rgba(255,255,255,${0.26 * (f === 'mate' ? 0.4 : 1)})`);
+        cg.addColorStop(0, `rgba(255,255,255,${0.24 * (f === 'mate' ? 0.4 : 1)})`);
         cg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = cg;
         g.fillRect(0, h * 0.72, w, h * 0.28);
+        // reflejo del ambiente (rosado) abajo a la derecha
+        const env = g.createRadialGradient(w * 0.85, h * 0.9, 0, w * 0.85, h * 0.9, w * 0.9);
+        env.addColorStop(0, `rgba(255,205,235,${f === 'mate' ? 0.08 : 0.2})`);
+        env.addColorStop(1, 'rgba(255,205,235,0)');
+        g.fillStyle = env;
+        g.fillRect(0, 0, w, h);
 
         if (f === 'perlado') {
             const ir = g.createLinearGradient(w * (0.1 + 0.4 * L.x), 0, w * (0.9 + 0.4 * L.x), h);
-            ir.addColorStop(0, 'rgba(255,170,220,.32)');
-            ir.addColorStop(0.3, 'rgba(150,230,255,.32)');
-            ir.addColorStop(0.62, 'rgba(210,180,255,.32)');
-            ir.addColorStop(1, 'rgba(255,240,170,.3)');
+            ir.addColorStop(0, 'rgba(255,170,220,.34)');
+            ir.addColorStop(0.3, 'rgba(150,230,255,.34)');
+            ir.addColorStop(0.62, 'rgba(210,180,255,.34)');
+            ir.addColorStop(1, 'rgba(255,240,170,.32)');
             g.fillStyle = ir;
             g.fillRect(0, 0, w, h);
         }
@@ -166,8 +164,8 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         g.rotate(0.025 + 0.05 * L.x);
         const sg = g.createLinearGradient(0, -len / 2, 0, len / 2);
         sg.addColorStop(0, 'rgba(255,255,255,0)');
-        sg.addColorStop(0.18, `rgba(255,255,255,${0.95 * Math.min(1, gloss)})`);
-        sg.addColorStop(0.7, `rgba(255,255,255,${0.6 * Math.min(1, gloss)})`);
+        sg.addColorStop(0.18, `rgba(255,255,255,${0.92 * Math.min(1, gloss)})`);
+        sg.addColorStop(0.7, `rgba(255,255,255,${0.55 * Math.min(1, gloss)})`);
         sg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = sg;
         g.beginPath();
@@ -181,7 +179,7 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         g.rotate(0.02);
         const tg = g.createLinearGradient(0, -len * 0.3, 0, len * 0.3);
         tg.addColorStop(0, 'rgba(255,255,255,0)');
-        tg.addColorStop(0.5, `rgba(255,255,255,${0.42 * Math.min(1, gloss)})`);
+        tg.addColorStop(0.5, `rgba(255,255,255,${0.4 * Math.min(1, gloss)})`);
         tg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = tg;
         g.fillRect(-w * 0.017, -len * 0.3, w * 0.034, len * 0.6);
@@ -228,7 +226,6 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
     function paint(g, scale, { shadows = true } = {}) {
         g.setTransform(scale, 0, 0, scale, 0, 0);
         g.clearRect(0, 0, cw, ch);
-        if (deco) g.drawImage(deco, 0, 0, cw, ch);
         for (const n of nails) {
             const pw = n.w * n.s;
             const ph = n.h * n.s;
@@ -239,7 +236,7 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
             g.translate(-pw / 2, -ph - 3 * k);
             g.scale(n.s, n.s);
             if (shadows) {
-                g.shadowColor = 'rgba(40,28,16,.32)';
+                g.shadowColor = 'rgba(70,40,110,.34)';
                 g.shadowBlur = (7 + 6 * k) * scale;
                 g.shadowOffsetY = (3.5 + 3 * k) * scale;
             }
@@ -249,8 +246,8 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
             g.clip(n.path);
             lighting(g, n);
             g.restore();
-            g.lineWidth = 1.5 / n.s;
-            g.strokeStyle = INK;
+            g.lineWidth = 1.4 / n.s;
+            g.strokeStyle = rgba(mix(n.design.base === BARE ? '#c9948c' : n.design.base, '#241238', 0.55), 0.8);
             g.lineJoin = 'round';
             g.stroke(n.path);
             g.restore();
@@ -355,7 +352,7 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         const n = nails[i];
         const sx = n.x + (x ?? n.w / 2) * n.s;
         const sy = n.y + (y ?? n.h * 0.45) * n.s;
-        const cols = ['#ffffff', '#ffd6ec', '#d9f7ff', '#fff3b0'];
+        const cols = ['#ffffff', '#ffd6ec', '#e3f6ff', '#fff3b0'];
         for (let k = 0; k < 9; k++) {
             const a = Math.random() * Math.PI * 2;
             const v = 30 + Math.random() * 55;
@@ -369,7 +366,11 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         const scale = Math.max(2, dpr);
         const c = makeCanvas(cw * scale, ch * scale);
         const g = c.getContext('2d');
-        g.fillStyle = '#fdfcfa';
+        const bgG = g.createRadialGradient(c.width * 0.35, c.height * 0.25, 0, c.width * 0.35, c.height * 0.25, Math.max(c.width, c.height));
+        bgG.addColorStop(0, '#ffffff');
+        bgG.addColorStop(0.45, '#f6f1fc');
+        bgG.addColorStop(1, '#e6dbf5');
+        g.fillStyle = bgG;
         g.fillRect(0, 0, c.width, c.height);
         const keepHov = nails.map((n) => n.hov);
         const keepLight = { x: light.x, y: light.y };

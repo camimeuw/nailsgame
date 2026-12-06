@@ -1,4 +1,4 @@
-import { BARE, PATTERNS, makeCanvas } from './art.js';
+import { BARE, PATTERNS, makeCanvas, polishFill } from './art.js';
 
 /** El diseño de una uña: color, dibujo de fondo, acabado y una capa de tinta (pincel + pegatinas). */
 export class Design {
@@ -45,21 +45,21 @@ export class Design {
     renderBase(ctx, W, H) {
         const w = this.wipe;
         if (w && w.t < 1) {
-            ctx.fillStyle = w.from;
-            ctx.fillRect(0, 0, W, H);
+            polishFill(ctx, w.from, W, H);
             const e = 1 - Math.pow(1 - w.t, 2.2);
             const y = H * (1.12 - e * 1.3);
-            ctx.fillStyle = this.base;
+            ctx.save();
             ctx.beginPath();
             ctx.moveTo(0, H);
             ctx.lineTo(0, y + H * 0.05);
             ctx.quadraticCurveTo(W / 2, y - H * 0.07, W, y + H * 0.05);
             ctx.lineTo(W, H);
             ctx.closePath();
-            ctx.fill();
+            ctx.clip();
+            polishFill(ctx, this.base, W, H);
+            ctx.restore();
         } else {
-            ctx.fillStyle = this.base;
-            ctx.fillRect(0, 0, W, H);
+            polishFill(ctx, this.base, W, H);
         }
         if (this.pattern) PATTERNS[this.pattern.key](ctx, W, H, this.pattern.color);
     }

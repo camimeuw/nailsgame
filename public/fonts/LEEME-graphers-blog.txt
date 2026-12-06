@@ -1,0 +1,3 @@
+Graphers Blog (archivo graphers-blog.woff2: es la misma fuente, solo en formato WOFF2 que pesa menos).
+El .zip original no trae licencia: antes de vender con esta fuente, confirmá en el sitio donde la bajaste
+si permite uso comercial.

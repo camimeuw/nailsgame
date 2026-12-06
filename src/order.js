@@ -15,45 +15,82 @@ function describe(d) {
 }
 
 export function orderText(state, extra = {}) {
-    const lines = [`¡Hola! Quiero pedir mi set de uñas de "${SHOP.name}" 💅`, ''];
+    const lines = [`¡Hola! Quiero pedir mi set de uñas de "${SHOP.name}"`, ''];
     lines.push(`Forma: ${SHAPES[state.shape].label}`);
     state.designs.forEach((d, i) => lines.push(`• ${nailName(i)}: ${describe(d)}`));
     if (SHOP.price != null) lines.push('', `Total: ${SHOP.currency}${SHOP.price}`);
     if (extra.name) lines.push('', `Nombre: ${extra.name}`);
     if (extra.notes) lines.push(`Notas / talles: ${extra.notes}`);
-    lines.push('', 'Te paso la imagen de mi diseño 👇');
+    lines.push('', 'Te paso la imagen de mi diseño.');
     return lines.join('\n');
 }
 
-// La tarjeta con el diseño: la hoja con las 10 uñas, con el título en la fuente del juego
+// La tarjeta con el diseño: la bandeja con las 10 uñas sobre el fondo lila, con las fuentes del juego
 async function renderCard(game, state) {
     await Promise.all([
-        document.fonts.load('48px "In My Closet"').catch(() => {}),
-        document.fonts.load('28px "Goodbye Crewel World"').catch(() => {})
+        document.fonts.load('48px "Qwertz Tasten"', 'my nails').catch(() => {}),
+        document.fonts.load('28px "Graphers Blog"', 'ALMENDRA').catch(() => {})
     ]);
     const shot = game.capture();
     const W = 1200;
-    const pad = 44;
-    const head = 150;
+    const pad = 56;
+    const head = 190;
     const imgW = W - pad * 2;
     const imgH = Math.round((imgW * shot.height) / shot.width);
-    const H = head + imgH + 120;
+    const H = head + imgH + 128;
     const c = makeCanvas(W, H);
     const g = c.getContext('2d');
-    g.fillStyle = '#4b4335';
+    const bg = g.createLinearGradient(0, 0, W, H);
+    [[0, '#8a72a0'], [0.28, '#c9b7e0'], [0.52, '#a58bc2'], [0.78, '#d8c9ee'], [1, '#9078ad']].forEach(([o, col]) => bg.addColorStop(o, col));
+    g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#fdfcfa';
-    g.beginPath();
-    rrect(g, 18, 18, W - 36, H - 36, 8);
-    g.fill();
-    g.fillStyle = '#1c1a1f';
+    // destellos
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#fff';
+    g.shadowColor = 'rgba(255,255,255,.9)';
+    g.shadowBlur = 10;
+    for (let i = 0; i < 46; i++) {
+        const x = rnd() * W, y = rnd() * H, R = 5 + rnd() * (i % 7 === 0 ? 20 : 9);
+        g.beginPath();
+        g.moveTo(x, y - R);
+        g.quadraticCurveTo(x + R * 0.09, y - R * 0.09, x + R, y);
+        g.quadraticCurveTo(x + R * 0.09, y + R * 0.09, x, y + R);
+        g.quadraticCurveTo(x - R * 0.09, y + R * 0.09, x - R, y);
+        g.quadraticCurveTo(x - R * 0.09, y - R * 0.09, x, y - R);
+        g.fill();
+    }
+    g.shadowBlur = 0;
+    g.shadowColor = 'transparent';
+    g.fillStyle = '#2b2236';
     g.textAlign = 'center';
-    g.font = '92px "In My Closet", "Trebuchet MS", sans-serif';
-    g.fillText('my nails', W / 2, 118);
+    g.font = '104px "Qwertz Tasten", "Trebuchet MS", sans-serif';
+    g.fillText('my nails', W / 2, 126);
+    // bandeja
+    const r = 54;
+    const frame = g.createLinearGradient(pad - 10, head, W - pad + 10, head + imgH);
+    [[0, '#ffffff'], [0.2, '#b3b9cd'], [0.4, '#f6f7fb'], [0.6, '#8b92ab'], [0.8, '#ffffff'], [1, '#a2a8c0']].forEach(([o, col]) => frame.addColorStop(o, col));
+    g.fillStyle = frame;
+    g.beginPath();
+    rrect(g, pad - 10, head - 10, imgW + 20, imgH + 20, r + 10);
+    g.fill();
+    g.strokeStyle = '#2b2236';
+    g.lineWidth = 3;
+    g.stroke();
+    g.save();
+    g.beginPath();
+    rrect(g, pad, head, imgW, imgH, r);
+    g.clip();
     g.drawImage(shot, pad, head, imgW, imgH);
-    g.fillStyle = '#1c1a1f';
-    g.font = '34px "Goodbye Crewel World", "Trebuchet MS", sans-serif';
-    g.fillText(`${SHAPES[state.shape].label} · set de 10 uñas`, W / 2, H - 56);
+    g.restore();
+    g.font = '50px "Graphers Blog", "Arial Narrow", sans-serif';
+    const caption = `${SHAPES[state.shape].label.toUpperCase()}  ·  SET DE 10 UÑAS`;
+    g.lineJoin = 'round';
+    g.lineWidth = 14;
+    g.strokeStyle = 'rgba(255,255,255,.95)';
+    g.strokeText(caption, W / 2, H - 50);
+    g.fillStyle = '#2b2236';
+    g.fillText(caption, W / 2, H - 50);
     return c;
 }
 
@@ -82,7 +119,7 @@ export async function openOrder({ game, state }) {
         <div class="btns">
             <button class="btn" id="oSend" type="button">Enviar mi pedido</button>
             <a class="btn alt" id="oSave" download="mis-unas.png" href="${url}">Guardar imagen</a>
-            <button class="btn pink" id="oClose" type="button">Seguir diseñando</button>
+            <button class="btn soft" id="oClose" type="button">Seguir diseñando</button>
         </div>
         <p id="oMsg" role="status"></p>`;
 
@@ -121,7 +158,7 @@ export async function openOrder({ game, state }) {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
                 await navigator.share({ files: [file], text, title: SHOP.name });
-                say('¡Listo! Gracias 💜');
+                say('¡Listo! Gracias.');
                 return;
             } catch (e) {
                 if (e && e.name === 'AbortError') return;

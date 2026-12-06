@@ -4,11 +4,12 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 
 **Para probarlo: abrí `disena-tus-unas.html` con doble clic.** Es un solo archivo (con las fuentes adentro), funciona sin internet y se puede subir tal cual a cualquier hosting (Netlify, Vercel, GitHub Pages, Tiendanube…).
 
-- **Todo 2D (Canvas 2D):** sin motor, sin WebGL, sin librerías. Las uñas se dibujan con curvas (no son imágenes) y el brillo se calcula arriba del color, así que no se ven pixeladas a ningún tamaño.
-- **Peso:** ~256 KB en total (código + las dos fuentes). Sin imágenes: fondo de fieltro, papel, reja, botellas y pegatinas se generan por código.
-- **No se tilda:** se dibuja solo cuando algo cambia (en reposo no gasta nada). Cada uña guarda su dibujo en un canvas chico y solo se repinta lo que se tocó.
+- **Todo 2D (Canvas 2D):** sin motor, sin WebGL, sin librerías. Las uñas se dibujan con curvas y degradés (no son imágenes), así que no se ven pixeladas a ningún tamaño.
+- **Peso:** ~230 KB en total (código + las dos fuentes). Sin imágenes: fondo, bandeja, frascos, perlas y dibujos se generan por código.
+- **No se tilda:** en reposo no corre nada de JavaScript (se dibuja solo cuando algo cambia). El titilar de los destellos del fondo lo hace el navegador con CSS (solo opacidad) y se apaga si el dispositivo pide "reducir movimiento".
 - **Brillo vivo:** el reflejo se mueve con el mouse / el dedo. Acabados: brillo, mate, glitter, cromo y perlado.
-- Herramientas: esmalte (con pincelada), acabados, dibujos de fondo, pegatinas y perlas, pincel libre y borrador. "Las 10 juntas", deshacer y borrar todo.
+- **Armado como la referencia:** título al medio arriba, formas debajo, esmaltes a la izquierda (frascos en forma de estrella), bandeja con las 10 uñas al medio, acabados / dibujos / detalles a la derecha, precio y comprar arriba a la derecha, pincel y tamaño abajo a la izquierda. En el celu es una sola columna con pestañas.
+- **Dibujos y detalles con el color del esmalte elegido:** el dibujo y el pincel usan el frasco que tengas elegido (si queda casi igual al de la uña, se corre solo para que se vea).
 
 ## Correrlo / modificarlo
 
@@ -34,7 +35,13 @@ Al apretar **Comprar mi set** se arma una imagen con las 10 uñas + el detalle d
 
 Las formas (almendra, estilete, coffin, cuadrada, redonda) están en `src/shapes.js` como curvas. Para agregar una, sumá una entrada a `SHAPES` con su largo y cómo se afina hacia la punta.
 
+## Fondo
+
+Está en `src/background.js`: satén lila dibujado por código + dos capas de destellos blancos que se alternan (como el GIF de referencia). Para cambiar el color, tocá `PALETTE`.
+
 ## Fuentes
 
-- **In My Closet** (Little Starseed, freeware, ver `public/fonts/LEEME-in-my-closet.txt`): solo para "create your nails" y los títulos cortos. No tiene ñ ni tildes.
-- **Goodbye Crewel World NF** (Nick's Fonts, ver `public/fonts/LEEME-goodbye-crewel-world.txt`): todos los textos secundarios. Sí tiene ñ y tildes.
+- **QWERTZ Tasten** (Anke Arnold, "donation ware", ver `public/fonts/LEEME-qwertz-tasten.txt`): solo para "create your nails" y los títulos cortos en inglés. No tiene ñ ni tildes. Si la tienda vende con ella, la autora pide una donación acorde.
+- **Graphers Blog** (ver `public/fonts/LEEME-graphers-blog.txt`): todos los textos. El .zip no traía licencia, así que confirmá que permita uso comercial.
+
+Las dos están en WOFF2 (la misma fuente, solo más liviana).

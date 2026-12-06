@@ -1,19 +1,14 @@
-// Todo el arte es vectorial (curvas), dibujado con Canvas 2D: dibujos de fondo, pegatinas,
-// perlas, botellas de esmalte y adornos. Nada de imágenes ni de pixeles.
+// Todo el arte se dibuja con curvas y degradés en Canvas 2D: dibujos de fondo, perlas, strass,
+// botellas de esmalte. Nada de imágenes ni de pixeles, y nada de caritas ni dibujitos: solo cosas reales.
 
-export const INK = '#1c1a1f';
-export const BARE = '#f9e3da'; // uña sin esmalte
+export const INK = '#2b2236';
+export const BARE = '#f6ddd6'; // uña sin esmalte
 
+// Esmaltes: nombre, color. Tonos que combinan entre sí (pasteles + unos pocos profundos).
 export const POLISH = [
-    ['Crema', '#fff3e8'], ['Menta', '#8fdcc8'], ['Rosa chicle', '#f6a7c8'], ['Lavanda', '#a9a5ee'],
-    ['Celeste', '#bdecfb'], ['Blanco', '#ffffff'], ['Negro', '#1c1a1f'], ['Cereza', '#d6283b'],
-    ['Verde', '#2f9b7f'], ['Fucsia', '#ee5fa7'], ['Cielo', '#5aa4f0'], ['Lila', '#d3b2f2'],
-    ['Dorado', '#e9c46a'], ['Nude', '#f0cdbd']
-];
-export const INKS = [
-    ['Negro', '#1c1a1f'], ['Blanco', '#fffdf8'], ['Rosa', '#f5a3c7'], ['Menta', '#7fd6c2'],
-    ['Lavanda', '#8f8fd6'], ['Cereza', '#d2323f'], ['Celeste', '#a9e6f8'], ['Verde', '#2f8a73'],
-    ['Dorado', '#e9b93e'], ['Violeta', '#6b3fa0']
+    ['Leche', '#fbf2ee'], ['Rosa bebé', '#f9c4d5'], ['Rosa chicle', '#f4709f'], ['Frambuesa', '#cf2f6d'], ['Durazno', '#fbb497'],
+    ['Manteca', '#f7e093'], ['Menta', '#97e1c6'], ['Pino', '#277a61'], ['Celeste', '#a6d7f4'], ['Peri', '#8c98ef'],
+    ['Lavanda', '#c8b0f1'], ['Uva', '#74479f'], ['Vino', '#7a2441'], ['Moka', '#7a5547'], ['Negro', '#231e29']
 ];
 export const FINISHES = [
     ['brillo', 'Brillo'], ['mate', 'Mate'], ['glitter', 'Glitter'], ['cromo', 'Cromo'], ['perlado', 'Perlado']
@@ -26,20 +21,67 @@ export const makeCanvas = (w, h) => {
     return c;
 };
 
-const rgba = (hex, a) => {
+// ------------------------------------------------------------------ color
+const toRgb = (hex) => {
     const n = parseInt(hex.slice(1), 16);
-    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+    return [n >> 16, (n >> 8) & 255, n & 255];
 };
-export const shade = (hex, k) => {
-    const n = parseInt(hex.slice(1), 16);
-    const f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
-    return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+export const rgba = (hex, a) => {
+    const [r, g, b] = toRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+};
+/** Mezcla dos colores #rrggbb (t = 0 es a, t = 1 es b). Devuelve #rrggbb. */
+export const mix = (a, b, t) => {
+    const A = toRgb(a), B = toRgb(b);
+    return toHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
 };
 export const luma = (hex) => {
-    const n = parseInt(hex.slice(1), 16);
-    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    const [r, g, b] = toRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 };
+const dist = (a, b) => {
+    const A = toRgb(a), B = toRgb(b);
+    return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
+};
+/** Si el dibujo quedaría casi del mismo color que la uña, lo corre hacia oscuro o claro para que se vea. */
+export function contrastWith(color, base) {
+    const ref = base === BARE ? '#f2cfc6' : base;
+    if (dist(color, ref) > 95) return color;
+    return luma(ref) > 0.55 ? mix(color, '#2a1640', 0.62) : mix(color, '#ffffff', 0.7);
+}
 
+// ------------------------------------------------------------------ el esmalte sobre la uña
+/** Rellena la uña con un degradé de esmalte (más profundo en la cutícula, más claro en la punta). */
+export function polishFill(ctx, hex, W, H) {
+    if (hex === BARE) {
+        const g = ctx.createLinearGradient(0, H, 0, 0);
+        [[0, '#e9b3ae'], [0.16, '#f2cbc4'], [0.55, '#f8ded5'], [0.84, '#fdf0e8'], [1, '#fffaf5']].forEach(([o, c]) => g.addColorStop(o, c));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,.4)'; // lúnula
+        ctx.beginPath();
+        ctx.ellipse(W / 2, H * 1.015, W * 0.3, H * 0.075, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        return;
+    }
+    const deep = mix(hex, '#35184d', 0.2);
+    const light = mix(hex, '#ffffff', 0.24);
+    const g = ctx.createLinearGradient(0, H, 0, 0);
+    g.addColorStop(0, deep);
+    g.addColorStop(0.32, hex);
+    g.addColorStop(0.78, hex);
+    g.addColorStop(1, light);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    const r = ctx.createRadialGradient(W * 0.6, H * 0.34, 0, W * 0.6, H * 0.34, W * 1.05);
+    r.addColorStop(0, rgba(light, 0.45));
+    r.addColorStop(1, rgba(light, 0));
+    ctx.fillStyle = r;
+    ctx.fillRect(0, 0, W, H);
+}
+
+// ------------------------------------------------------------------ dibujos de fondo
 function spiral(ctx, cx, cy, r0, dir, turns, a0 = 0) {
     ctx.beginPath();
     const steps = 44;
@@ -55,7 +97,6 @@ function spiral(ctx, cx, cy, r0, dir, turns, a0 = 0) {
     ctx.stroke();
 }
 
-// ------------------------------------------------------------------ dibujos de fondo
 // (ctx, ancho, alto, color). Las medidas están en px de la textura (210 px de ancho el pulgar).
 export const PATTERNS = {
     rayas(ctx, W, H, c) {
@@ -93,33 +134,10 @@ export const PATTERNS = {
             spiral(ctx, stemX(y) + dir * r0, y - 4, r0, dir, 1.6, dir > 0 ? Math.PI : 0);
         }
     },
-    besos(ctx, W, H, c) {
-        ctx.fillStyle = rgba(c, 0.9);
-        let row = 0;
-        for (let y = 26; y < H; y += 50, row++) {
-            for (let x = row % 2 ? 22 : 56; x < W; x += 70) {
-                lips(ctx, x, y, 18, (((row * 37 + x) % 7) - 3) * 0.12);
-            }
-        }
-    },
     cuadros(ctx, W, H, c) {
         const n = 26;
         ctx.fillStyle = c;
         for (let j = 0; j * n < H; j++) for (let i = 0; i * n < W; i++) if ((i + j) % 2 === 0) ctx.fillRect(i * n, j * n, n, n);
-    },
-    cruz(ctx, W, H, c) {
-        const n = 11;
-        ctx.strokeStyle = c;
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        for (let y = n; y < H; y += n * 1.9) {
-            for (let x = n; x < W; x += n * 1.9) {
-                ctx.moveTo(x - n * 0.45, y - n * 0.45); ctx.lineTo(x + n * 0.45, y + n * 0.45);
-                ctx.moveTo(x + n * 0.45, y - n * 0.45); ctx.lineTo(x - n * 0.45, y + n * 0.45);
-            }
-        }
-        ctx.stroke();
     },
     reja(ctx, W, H, c) {
         // reja de hierro: barrotes con punta de lanza, travesaños y rulitos
@@ -157,28 +175,29 @@ export const PATTERNS = {
             spiral(ctx, x + r * 0.42, H * 0.78, r * 0.55, 1, 1.5, 0);
         }
     },
-    medias(ctx, W, H, c) {
-        // rayas finas tipo medias
-        ctx.fillStyle = c;
-        for (let y = 0; y < H; y += 16) ctx.fillRect(0, y, W, 6);
+    cruz(ctx, W, H, c) {
+        // punto cruz
+        const n = 11;
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let y = n; y < H; y += n * 1.9) {
+            for (let x = n; x < W; x += n * 1.9) {
+                ctx.moveTo(x - n * 0.45, y - n * 0.45); ctx.lineTo(x + n * 0.45, y + n * 0.45);
+                ctx.moveTo(x + n * 0.45, y - n * 0.45); ctx.lineTo(x - n * 0.45, y + n * 0.45);
+            }
+        }
+        ctx.stroke();
     },
     puntas(ctx, W, H, c) {
+        // francesa
         ctx.fillStyle = c;
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(W, 0);
         ctx.lineTo(W, H * 0.26);
         ctx.quadraticCurveTo(W / 2, H * 0.4, 0, H * 0.26);
-        ctx.closePath();
-        ctx.fill();
-    },
-    diagonal(ctx, W, H, c) {
-        ctx.fillStyle = c;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(W, 0);
-        ctx.lineTo(W, H * 0.3);
-        ctx.lineTo(0, H * 0.62);
         ctx.closePath();
         ctx.fill();
     },
@@ -192,346 +211,314 @@ export const PATTERNS = {
     }
 };
 export const PATTERN_LIST = [
-    ['rayas', 'Rayas'], ['lunares', 'Lunares'], ['remolinos', 'Remolinos'], ['besos', 'Besos'],
-    ['cuadros', 'Cuadros'], ['medias', 'Medias'], ['reja', 'Reja'], ['puntas', 'Francesa'],
-    ['diagonal', 'Diagonal'], ['degradado', 'Degradé'], ['cruz', 'Punto cruz']
+    ['rayas', 'Rayas'], ['lunares', 'Lunares'], ['remolinos', 'Rulos'], ['cuadros', 'Cuadros'],
+    ['reja', 'Reja'], ['cruz', 'Punto cruz'], ['puntas', 'Francesa'], ['degradado', 'Degradé']
 ];
 
-function lips(ctx, x, y, sz, rot) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.scale(sz, sz);
-    ctx.beginPath();
-    ctx.moveTo(-1, 0);
-    ctx.bezierCurveTo(-0.9, -0.55, -0.3, -0.65, 0, -0.3);
-    ctx.bezierCurveTo(0.3, -0.65, 0.9, -0.55, 1, 0);
-    ctx.bezierCurveTo(0.7, 0.65, -0.7, 0.65, -1, 0);
-    ctx.fill();
-    ctx.restore();
-}
-
-// ------------------------------------------------------------------ pegatinas (dibujitos con borde)
-const done = (g, fill, lw = 1.7) => {
-    g.fillStyle = fill;
-    g.fill();
-    g.lineWidth = lw;
-    g.strokeStyle = INK;
-    g.lineJoin = g.lineCap = 'round';
-    g.stroke();
-};
-const dot = (g, x, y, r, fill) => {
-    g.beginPath();
-    g.arc(x, y, r, 0, Math.PI * 2);
-    done(g, fill, 1.2);
-};
-const glint = (g, x, y, r) => {
-    g.fillStyle = 'rgba(255,255,255,.85)';
-    g.beginPath();
-    g.ellipse(x, y, r, r * 0.6, -0.6, 0, Math.PI * 2);
-    g.fill();
-};
-
-export const STICKERS = {
-    lazo(g, s, c) {
-        for (const d of [-1, 1]) {
-            g.beginPath();
-            g.moveTo(0, 0);
-            g.bezierCurveTo(d * 0.45 * s, -0.95 * s, d * 1.35 * s, -0.85 * s, d * 1.3 * s, 0);
-            g.bezierCurveTo(d * 1.35 * s, 0.85 * s, d * 0.45 * s, 0.95 * s, 0, 0);
-            done(g, c);
-            g.beginPath();
-            g.moveTo(d * 0.35 * s, 0);
-            g.quadraticCurveTo(d * 0.8 * s, -0.25 * s, d * 1.0 * s, -0.1 * s);
-            g.strokeStyle = 'rgba(28,26,31,.35)';
-            g.lineWidth = 1;
-            g.stroke();
-        }
-        g.beginPath();
-        g.moveTo(-0.15 * s, 0.1 * s); g.lineTo(-0.5 * s, 1.15 * s); g.lineTo(-0.05 * s, 0.9 * s); g.closePath();
-        done(g, c);
-        g.beginPath();
-        g.moveTo(0.15 * s, 0.1 * s); g.lineTo(0.5 * s, 1.15 * s); g.lineTo(0.05 * s, 0.9 * s); g.closePath();
-        done(g, c);
-        g.beginPath();
-        g.ellipse(0, 0, 0.26 * s, 0.3 * s, 0, 0, Math.PI * 2);
-        done(g, c);
-        glint(g, -0.06 * s, -0.1 * s, 0.1 * s);
-    },
-    corazon(g, s, c) {
-        g.beginPath();
-        g.moveTo(0, 0.95 * s);
-        g.bezierCurveTo(-1.45 * s, -0.1 * s, -1.0 * s, -1.05 * s, 0, -0.38 * s);
-        g.bezierCurveTo(1.0 * s, -1.05 * s, 1.45 * s, -0.1 * s, 0, 0.95 * s);
-        done(g, c);
-        glint(g, -0.5 * s, -0.4 * s, 0.2 * s);
-    },
-    mariposa(g, s, c) {
-        for (const d of [-1, 1]) {
-            g.beginPath();
-            g.moveTo(0, -0.1 * s);
-            g.bezierCurveTo(d * 0.5 * s, -1.3 * s, d * 1.6 * s, -1.0 * s, d * 1.25 * s, -0.1 * s);
-            g.bezierCurveTo(d * 1.1 * s, 0.25 * s, d * 0.4 * s, 0.1 * s, 0, -0.1 * s);
-            done(g, c);
-            g.beginPath();
-            g.moveTo(0, 0.05 * s);
-            g.bezierCurveTo(d * 0.5 * s, 0.1 * s, d * 1.1 * s, 0.3 * s, d * 0.95 * s, 0.85 * s);
-            g.bezierCurveTo(d * 0.6 * s, 1.1 * s, d * 0.1 * s, 0.6 * s, 0, 0.05 * s);
-            done(g, c);
-            dot(g, d * 0.85 * s, -0.5 * s, 0.17 * s, 'rgba(255,255,255,.8)');
-            g.beginPath();
-            g.moveTo(d * 0.08 * s, -0.55 * s);
-            g.quadraticCurveTo(d * 0.35 * s, -1.2 * s, d * 0.6 * s, -1.25 * s);
-            g.lineWidth = 1.3;
-            g.strokeStyle = INK;
-            g.stroke();
-        }
-        g.beginPath();
-        g.roundRect ? g.roundRect(-0.11 * s, -0.6 * s, 0.22 * s, 1.35 * s, 0.11 * s) : g.rect(-0.11 * s, -0.6 * s, 0.22 * s, 1.35 * s);
-        done(g, INK, 1);
-    },
-    diente(g, s, c) {
-        g.beginPath();
-        g.moveTo(-0.85 * s, -0.55 * s);
-        g.bezierCurveTo(-0.85 * s, -1.05 * s, -0.35 * s, -1.0 * s, 0, -0.75 * s);
-        g.bezierCurveTo(0.35 * s, -1.0 * s, 0.85 * s, -1.05 * s, 0.85 * s, -0.55 * s);
-        g.bezierCurveTo(0.85 * s, -0.1 * s, 0.55 * s, 0.2 * s, 0.5 * s, 0.6 * s);
-        g.bezierCurveTo(0.45 * s, 1.15 * s, 0.2 * s, 1.15 * s, 0.15 * s, 0.6 * s);
-        g.bezierCurveTo(0.1 * s, 0.3 * s, -0.1 * s, 0.3 * s, -0.15 * s, 0.6 * s);
-        g.bezierCurveTo(-0.2 * s, 1.15 * s, -0.45 * s, 1.15 * s, -0.5 * s, 0.6 * s);
-        g.bezierCurveTo(-0.55 * s, 0.2 * s, -0.85 * s, -0.1 * s, -0.85 * s, -0.55 * s);
-        done(g, c === INK ? '#fffdf8' : c);
-        glint(g, -0.45 * s, -0.5 * s, 0.2 * s);
-        dot(g, -0.28 * s, -0.12 * s, 0.13 * s, '#bfe9ff');
-        dot(g, 0.26 * s, -0.12 * s, 0.13 * s, '#ffd1e6');
-    },
-    cruz(g, s, c) {
-        const a = 0.32 * s;
-        g.beginPath();
-        g.moveTo(-a, -1.2 * s); g.lineTo(a, -1.2 * s); g.lineTo(a, -a * 1.4); g.lineTo(0.85 * s, -a * 1.4);
-        g.lineTo(0.85 * s, a * 0.6); g.lineTo(a, a * 0.6); g.lineTo(a, 1.25 * s); g.lineTo(-a, 1.25 * s);
-        g.lineTo(-a, a * 0.6); g.lineTo(-0.85 * s, a * 0.6); g.lineTo(-0.85 * s, -a * 1.4); g.lineTo(-a, -a * 1.4);
-        g.closePath();
-        done(g, c);
-        const stud = luma(c) < 0.5 ? '#e7ecf6' : '#6a7390';
-        [[0, -0.9], [0, 0.9], [-0.55, -0.4], [0.55, -0.4], [0, -0.4]].forEach(([x, y]) => dot(g, x * s, y * s, 0.11 * s, stud));
-    },
-    destello(g, s, c) {
-        g.beginPath();
-        g.moveTo(0, -1.25 * s);
-        g.quadraticCurveTo(0.12 * s, -0.12 * s, 1.25 * s, 0);
-        g.quadraticCurveTo(0.12 * s, 0.12 * s, 0, 1.25 * s);
-        g.quadraticCurveTo(-0.12 * s, 0.12 * s, -1.25 * s, 0);
-        g.quadraticCurveTo(-0.12 * s, -0.12 * s, 0, -1.25 * s);
-        done(g, c);
-    },
-    alfiler(g, s, c) {
-        const path = () => {
-            g.beginPath();
-            g.moveTo(-0.9 * s, -0.35 * s);
-            g.lineTo(0.8 * s, -0.35 * s);
-            g.bezierCurveTo(1.35 * s, -0.35 * s, 1.35 * s, 0.35 * s, 0.8 * s, 0.35 * s);
-            g.lineTo(-0.7 * s, 0.35 * s);
-            g.bezierCurveTo(-1.15 * s, 0.35 * s, -1.15 * s, -0.05 * s, -0.8 * s, -0.05 * s);
-            g.lineTo(0.55 * s, -0.05 * s);
-        };
-        g.lineCap = g.lineJoin = 'round';
-        path(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
-        path(); g.strokeStyle = c; g.lineWidth = 3; g.stroke();
-        glint(g, -0.2 * s, -0.35 * s, 0.14 * s);
-    },
-    labios(g, s, c) {
-        g.beginPath();
-        g.moveTo(-1.25 * s, 0);
-        g.bezierCurveTo(-1.1 * s, -0.7 * s, -0.4 * s, -0.85 * s, 0, -0.4 * s);
-        g.bezierCurveTo(0.4 * s, -0.85 * s, 1.1 * s, -0.7 * s, 1.25 * s, 0);
-        g.bezierCurveTo(0.9 * s, 0.85 * s, -0.9 * s, 0.85 * s, -1.25 * s, 0);
-        done(g, c);
-        g.beginPath();
-        g.moveTo(-1.2 * s, 0.02 * s);
-        g.quadraticCurveTo(0, 0.28 * s, 1.2 * s, 0.02 * s);
-        g.lineWidth = 1.3;
-        g.strokeStyle = INK;
-        g.stroke();
-        glint(g, -0.4 * s, -0.4 * s, 0.17 * s);
-    }
-};
-export const STICKER_LIST = [
-    ['lazo', 'Lazo'], ['corazon', 'Corazón'], ['mariposa', 'Mariposa'], ['destello', 'Destello'],
-    ['diente', 'Diente'], ['cruz', 'Cruz'], ['alfiler', 'Alfiler'], ['labios', 'Labios']
-];
+// ------------------------------------------------------------------ detalles: perlas, strass, tachas, destello
 export const BEAD_LIST = [
-    ['perla', 'Perla', '#fff4f0'], ['rosa', 'Bolita rosa', '#f58db8'],
-    ['menta', 'Bolita menta', '#7fd6c2'], ['gema', 'Gema', '#e9f6ff']
+    ['perla', 'Perla'], ['gema', 'Strass'], ['gemaRosa', 'Strass rosa'],
+    ['tachaPlata', 'Tacha plata'], ['tachaDorada', 'Tacha dorada'], ['destello', 'Chispa']
 ];
 
-export function stampSticker(ctx, key, cx, cy, scale, color) {
+function sphere(ctx, r, stops, hi = [-0.34, -0.4]) {
+    const g = ctx.createRadialGradient(r * hi[0], r * hi[1], r * 0.04, 0, 0, r * 1.02);
+    stops.forEach(([o, c]) => g.addColorStop(o, c));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+}
+function glintDot(ctx, x, y, rx, ry, a = 0.95) {
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+}
+function facets(ctx, r, tints) {
+    // rayitas de las facetas de un strass
     ctx.save();
-    ctx.translate(cx, cy);
-    ctx.lineJoin = ctx.lineCap = 'round';
-    STICKERS[key](ctx, 23 * scale, color);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.lineWidth = Math.max(0.6, r * 0.06);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i + Math.PI / 8;
+        ctx.moveTo(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i;
+        const x = Math.cos(a) * r * 0.42, y = Math.sin(a) * r * 0.42;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(70,60,110,.28)';
+    ctx.stroke();
+    tints.forEach(([x, y, col]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(x * r, y * r);
+        ctx.lineTo((x + 0.3) * r, (y + 0.05) * r);
+        ctx.lineTo((x + 0.08) * r, (y + 0.32) * r);
+        ctx.closePath();
+        ctx.fill();
+    });
     ctx.restore();
 }
 
-/** Perlas y gemas con sombrita y brillo. */
+function sparkle4(ctx, R, pinch = 0.11) {
+    ctx.beginPath();
+    ctx.moveTo(0, -R);
+    ctx.quadraticCurveTo(R * pinch, -R * pinch, R, 0);
+    ctx.quadraticCurveTo(R * pinch, R * pinch, 0, R);
+    ctx.quadraticCurveTo(-R * pinch, R * pinch, -R, 0);
+    ctx.quadraticCurveTo(-R * pinch, -R * pinch, 0, -R);
+    ctx.closePath();
+}
+
+/** Perlas, strass y tachas con sombrita, brillo y reflejos. */
 export function stampBead(ctx, type, cx, cy, scale = 1) {
-    const hex = BEAD_LIST.find((b) => b[0] === type)[2];
-    const r = 10.5 * scale;
+    const r = (type === 'destello' ? 17 : 11) * scale;
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.fillStyle = 'rgba(28,26,31,.26)';
+    if (type === 'destello') {
+        ctx.shadowColor = 'rgba(110,70,170,.55)';
+        ctx.shadowBlur = r * 0.5;
+        ctx.fillStyle = '#ffffff';
+        sparkle4(ctx, r);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.5);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(1, 'rgba(255,230,250,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+    }
+    // sombra sobre la uña
+    ctx.fillStyle = 'rgba(40,20,60,.28)';
     ctx.beginPath();
-    ctx.ellipse(r * 0.2, r * 0.32, r * 1.05, r * 0.95, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.18, r * 0.34, r * 1.02, r * 0.9, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (type === 'gema') {
-        ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-            const a = (Math.PI / 3) * i - Math.PI / 2;
-            ctx.lineTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
-        }
-        ctx.closePath();
-        const g = ctx.createLinearGradient(-r, -r, r, r);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#cfe9ff'); g.addColorStop(0.7, '#ffd9f0'); g.addColorStop(1, '#9fc6ee');
-        done(ctx, g, 1.3);
-        ctx.strokeStyle = 'rgba(28,26,31,.4)';
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(-r, -r * 0.55); ctx.lineTo(r * 0.5, r * 0.6);
-        ctx.moveTo(r, -r * 0.55); ctx.lineTo(-r * 0.5, r * 0.6);
-        ctx.moveTo(0, -r * 1.1); ctx.lineTo(0, r * 1.1);
-        ctx.stroke();
-    } else {
-        const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.3, hex);
-        g.addColorStop(1, type === 'perla' ? '#e2cccd' : shade(hex, 0.72));
+    if (type === 'perla') {
+        sphere(ctx, r, [[0, '#ffffff'], [0.3, '#fff6f3'], [0.7, '#eddadb'], [1, '#c9aeb6']]);
+        const ir = ctx.createLinearGradient(-r, r, r, -r * 0.2);
+        ir.addColorStop(0, 'rgba(255,170,215,.4)');
+        ir.addColorStop(0.5, 'rgba(160,230,255,.22)');
+        ir.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = ir;
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        done(ctx, g, 1.3);
-        glint(ctx, -r * 0.36, -r * 0.4, r * 0.22);
+        ctx.fill();
+        glintDot(ctx, -r * 0.36, -r * 0.4, r * 0.24, r * 0.14);
+    } else if (type === 'gema' || type === 'gemaRosa') {
+        const pink = type === 'gemaRosa';
+        sphere(ctx, r * 1.04, pink
+            ? [[0, '#fff4fa'], [0.4, '#ffc2dd'], [0.8, '#ec6fa6'], [1, '#c23c7d']]
+            : [[0, '#ffffff'], [0.4, '#e7f3ff'], [0.8, '#bcd7f4'], [1, '#8fb0dc']], [-0.2, -0.25]);
+        facets(ctx, r * 1.04, pink
+            ? [[-0.6, -0.5, 'rgba(255,255,255,.7)'], [0.15, 0.2, 'rgba(255,214,235,.55)']]
+            : [[-0.6, -0.5, 'rgba(255,200,230,.6)'], [0.15, 0.2, 'rgba(170,225,255,.6)']]);
+        ctx.strokeStyle = pink ? 'rgba(150,40,100,.5)' : 'rgba(80,100,150,.45)';
+        ctx.lineWidth = Math.max(0.7, r * 0.07);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2);
+        ctx.stroke();
+        glintDot(ctx, -r * 0.4, -r * 0.45, r * 0.16, r * 0.1);
+    } else {
+        const gold = type === 'tachaDorada';
+        sphere(ctx, r, gold
+            ? [[0, '#fffbe0'], [0.28, '#f6d56e'], [0.7, '#c9962e'], [1, '#7d5714']]
+            : [[0, '#ffffff'], [0.28, '#cdd2de'], [0.7, '#7d8497'], [1, '#444a5c']]);
+        ctx.strokeStyle = gold ? 'rgba(90,60,10,.55)' : 'rgba(40,44,60,.55)';
+        ctx.lineWidth = Math.max(0.7, r * 0.07);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        glintDot(ctx, -r * 0.38, -r * 0.42, r * 0.2, r * 0.11);
     }
     ctx.restore();
 }
 
-// ------------------------------------------------------------------ botella de esmalte
-export function drawBottle(g, W, H, color, selected = false) {
-    const cx = W / 2;
-    const bw = W * 0.62;
-    const bh = H * 0.5;
-    const by = H - bh - 2;
-    const capW = W * 0.26;
-    const capH = H * 0.34;
-    g.lineJoin = g.lineCap = 'round';
-    // cuello + tapa
-    g.fillStyle = '#d9dde6';
-    g.strokeStyle = INK;
-    g.lineWidth = 1.6;
+// ------------------------------------------------------------------ botella de esmalte (frasco con forma de estrella)
+function starPath(g, cx, cy, R, rIn, k = 0.82) {
     g.beginPath();
-    g.rect(cx - capW * 0.5, by - H * 0.1, capW, H * 0.12);
-    g.fill();
-    g.stroke();
-    g.fillStyle = INK;
-    g.beginPath();
-    const capX = cx - capW / 2;
-    const capY = by - H * 0.1 - capH;
-    g.roundRect ? g.roundRect(capX - 1, capY, capW + 2, capH, 3) : g.rect(capX - 1, capY, capW + 2, capH);
-    g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.28)';
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(capX + capW * 0.3, capY + 3);
-    g.lineTo(capX + capW * 0.3, capY + capH - 3);
-    g.stroke();
-    // frasco
-    g.beginPath();
-    const x = cx - bw / 2;
-    if (g.roundRect) g.roundRect(x, by, bw, bh, [W * 0.1, W * 0.1, W * 0.14, W * 0.14]);
-    else g.rect(x, by, bw, bh);
-    const lg = g.createLinearGradient(x, 0, x + bw, 0);
-    lg.addColorStop(0, shade(color, 0.86));
-    lg.addColorStop(0.35, color);
-    lg.addColorStop(1, shade(color, 0.8));
-    g.fillStyle = lg;
-    g.fill();
-    g.strokeStyle = INK;
-    g.lineWidth = 1.7;
-    g.stroke();
-    // brillo del vidrio
-    g.fillStyle = 'rgba(255,255,255,.7)';
-    g.beginPath();
-    g.roundRect ? g.roundRect(x + bw * 0.14, by + bh * 0.14, bw * 0.13, bh * 0.58, bw * 0.065) : g.rect(x + bw * 0.14, by + bh * 0.14, bw * 0.13, bh * 0.58);
-    g.fill();
-    g.fillStyle = 'rgba(255,255,255,.55)';
-    g.beginPath();
-    g.arc(x + bw * 0.2, by + bh * 0.82, bw * 0.05, 0, Math.PI * 2);
-    g.fill();
+    const N = 150;
+    for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const m = (1 + Math.cos(5 * (a + Math.PI / 2))) / 2;
+        const rad = rIn + (R - rIn) * Math.pow(m, k);
+        const x = cx + Math.cos(a) * rad;
+        const y = cy + Math.sin(a) * rad;
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+    }
+    g.closePath();
 }
 
-// ------------------------------------------------------------------ adornos de la hoja
-/** Remate de reja de hierro, con rulos, a mano alzada (curvas suaves). */
-export function drawIronTop(g, cx, y, w, color) {
+/** Frasco de vidrio en forma de estrella con tapa cromada. Se dibuja en una caja de 100 × 144. */
+export function drawBottle(g, W, H, color) {
     g.save();
-    g.translate(cx, y);
-    g.strokeStyle = color;
-    g.fillStyle = color;
-    g.lineWidth = 1.9;
-    g.lineCap = g.lineJoin = 'round';
-    const k = w / 260;
-    g.scale(k, k);
-    const half = () => {
-        g.beginPath();
-        g.moveTo(0, 22);
-        g.bezierCurveTo(-18, 4, -48, 4, -54, 24);
-        g.stroke();
-        spiral(g, -52, 32, 10, -1, 1.7, -Math.PI / 2 + 0.2);
-        g.beginPath();
-        g.moveTo(0, 34);
-        g.bezierCurveTo(-24, 24, -66, 36, -82, 28);
-        g.stroke();
-        spiral(g, -84, 36, 7.5, 1, 1.6, -Math.PI / 2);
-        g.beginPath();
-        g.moveTo(-86, 42);
-        g.bezierCurveTo(-108, 50, -118, 38, -128, 42);
-        g.stroke();
-        spiral(g, -128, 49, 6, -1, 1.5, -Math.PI / 2);
-        g.beginPath();
-        g.arc(-30, 20, 2.2, 0, Math.PI * 2);
-        g.fill();
-    };
-    half();
-    g.scale(-1, 1);
-    half();
-    g.scale(-1, 1);
+    g.scale(W / 100, H / 144);
+    g.lineJoin = g.lineCap = 'round';
+    // sombra de apoyo
+    g.fillStyle = 'rgba(50,30,80,.2)';
     g.beginPath();
-    g.moveTo(0, 2); g.lineTo(0, 50);
-    g.moveTo(-5, 12); g.lineTo(0, 0); g.lineTo(5, 12);
-    g.moveTo(-132, 56); g.lineTo(132, 56);
-    g.stroke();
-    g.beginPath();
-    g.arc(0, 28, 3.2, 0, Math.PI * 2);
+    g.ellipse(50, 140, 36, 3.6, 0, 0, Math.PI * 2);
     g.fill();
+    // cuello (vidrio con esmalte adentro)
+    const neck = g.createLinearGradient(40, 0, 60, 0);
+    neck.addColorStop(0, mix(color, '#2a1640', 0.25));
+    neck.addColorStop(0.4, color);
+    neck.addColorStop(1, mix(color, '#2a1640', 0.3));
+    g.fillStyle = neck;
+    g.fillRect(40, 50, 20, 22);
+    g.strokeStyle = 'rgba(90,85,115,.55)';
+    g.lineWidth = 1.4;
+    g.strokeRect(40, 50, 20, 22);
+    // cuerpo: vidrio grueso
+    starPath(g, 50, 103, 46, 27);
+    g.fillStyle = 'rgba(255,255,255,.62)';
+    g.fill();
+    g.strokeStyle = 'rgba(110,104,140,.75)';
+    g.lineWidth = 2;
+    g.stroke();
+    // el esmalte adentro
+    starPath(g, 50, 104, 40, 22.5);
+    const lq = g.createLinearGradient(14, 70, 88, 140);
+    lq.addColorStop(0, mix(color, '#ffffff', 0.42));
+    lq.addColorStop(0.45, color);
+    lq.addColorStop(1, mix(color, '#2a1640', 0.28));
+    g.fillStyle = lq;
+    g.fill();
+    // destellitos dentro del esmalte
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    [[44, 100, 1.8], [60, 112, 1.4], [36, 118, 1.2], [66, 94, 1.3], [52, 124, 1.5]].forEach(([x, y, r]) => {
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+    });
+    // reflejos del vidrio
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(255,255,255,.92)';
+    g.lineWidth = 4.2;
+    g.beginPath();
+    g.moveTo(21, 94);
+    g.quadraticCurveTo(26, 80, 40, 74);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.7)';
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(61, 77);
+    g.quadraticCurveTo(70, 80, 76, 88);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.45)';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(66, 132);
+    g.quadraticCurveTo(74, 130, 80, 123);
+    g.stroke();
+    glintDot(g, 31, 90, 2.6, 1.6);
+    // tapa cromada
+    const cap = g.createLinearGradient(32, 0, 68, 0);
+    [[0, '#7d808e'], [0.1, '#dde1ec'], [0.22, '#ffffff'], [0.34, '#a9aebd'], [0.5, '#f3f5fa'], [0.62, '#858999'], [0.78, '#e6e9f1'], [0.9, '#b4b8c6'], [1, '#6b6e7b']]
+        .forEach(([o, c]) => cap.addColorStop(o, c));
+    g.fillStyle = cap;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(32, 2, 36, 50, [6, 6, 3, 3]);
+    else g.rect(32, 2, 36, 50);
+    g.fill();
+    g.strokeStyle = 'rgba(60,62,80,.55)';
+    g.lineWidth = 1.2;
+    g.stroke();
+    // reflejos oscuros en la tapa (como en el cromo de verdad)
+    g.fillStyle = 'rgba(40,48,80,.38)';
+    g.beginPath();
+    g.ellipse(46, 18, 2.6, 8, 0, 0, Math.PI * 2);
+    g.ellipse(55, 33, 2.2, 9, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,.95)';
+    g.fillRect(37.5, 8, 2.2, 34);
+    g.fillStyle = 'rgba(70,74,100,.4)';
+    g.fillRect(32, 45, 36, 2);
     g.restore();
 }
 
-/** Ruidito de papel / fieltro, se genera una sola vez. */
-export function noiseTile(size, rgb, alpha, seed = 3) {
-    const c = makeCanvas(size, size);
-    const g = c.getContext('2d');
-    const img = g.createImageData(size, size);
-    let s = seed;
-    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < img.data.length; i += 4) {
-        const v = rnd();
-        const k = v > 0.5 ? 255 : 0;
-        img.data[i] = k; img.data[i + 1] = k; img.data[i + 2] = k;
-        img.data[i + 3] = Math.abs(v - 0.5) * 2 * alpha * 255;
+// ------------------------------------------------------------------ vistas previas redondas de los acabados
+export function finishSwatch(g, W, H, key, color) {
+    const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2;
+    g.save();
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.clip();
+    if (key === 'cromo') {
+        const m = g.createLinearGradient(0, 0, W, H);
+        [[0, '#50587a'], [0.2, '#ffffff'], [0.38, '#8089ac'], [0.54, '#f1f3ff'], [0.72, '#646c8c'], [0.88, '#fbfcff'], [1, '#8a93b4']].forEach(([o, c]) => m.addColorStop(o, c));
+        g.fillStyle = m;
+        g.fillRect(0, 0, W, H);
+    } else if (key === 'perlado') {
+        polishFill(g, mix(color, '#ffffff', 0.45), W, H);
+        const ir = g.createLinearGradient(0, 0, W, H);
+        [[0, 'rgba(255,160,215,.6)'], [0.35, 'rgba(150,230,255,.55)'], [0.65, 'rgba(210,180,255,.55)'], [1, 'rgba(255,240,170,.55)']].forEach(([o, c]) => ir.addColorStop(o, c));
+        g.fillStyle = ir;
+        g.fillRect(0, 0, W, H);
+    } else {
+        polishFill(g, color, W, H);
     }
-    g.putImageData(img, 0, 0);
-    g.strokeStyle = `rgba(${rgb},${alpha * 0.9})`;
-    g.lineWidth = 0.7;
-    for (let i = 0; i < size * 0.9; i++) { // pelusitas del fieltro
-        const x = rnd() * size, y = rnd() * size, a = rnd() * Math.PI * 2, l = 2 + rnd() * 5;
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    if (key !== 'mate') {
+        g.fillStyle = 'rgba(255,255,255,.88)';
+        g.beginPath();
+        g.ellipse(W * 0.3, H * 0.34, W * 0.06, H * 0.2, 0.5, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.55)';
+        g.beginPath();
+        g.ellipse(W * 0.74, H * 0.62, W * 0.025, H * 0.12, 0.5, 0, Math.PI * 2);
+        g.fill();
+    } else {
+        const f = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+        f.addColorStop(0, 'rgba(255,255,255,.12)');
+        f.addColorStop(1, 'rgba(60,40,80,.12)');
+        g.fillStyle = f;
+        g.fillRect(0, 0, W, H);
     }
-    return c;
+    if (key === 'glitter') {
+        const pts = [[.5, .18], [.72, .3], [.3, .55], [.58, .5], [.8, .66], [.42, .78], [.22, .3], [.64, .82], [.14, .66], [.86, .44], [.5, .66]];
+        pts.forEach(([x, y], i) => {
+            g.fillStyle = i % 3 ? '#ffffff' : '#fff3b0';
+            if (i % 4 === 0) {
+                g.save();
+                g.translate(W * x, H * y);
+                sparkle4(g, W * 0.1, 0.14);
+                g.fill();
+                g.restore();
+            } else {
+                g.beginPath();
+                g.arc(W * x, H * y, W * 0.022, 0, Math.PI * 2);
+                g.fill();
+            }
+        });
+    }
+    g.restore();
+}
+
+/** Vista previa redonda de un dibujo de fondo, con el color que se va a usar. */
+export function patternSwatch(g, W, H, key, color) {
+    const S = 150;
+    g.save();
+    g.beginPath();
+    g.arc(W / 2, H / 2, Math.min(W, H) / 2, 0, Math.PI * 2);
+    g.clip();
+    g.scale(W / S, H / S);
+    g.fillStyle = '#fbeee8';
+    g.fillRect(0, 0, S, S);
+    PATTERNS[key](g, S, S * 1.25, contrastWith(color, '#fbeee8'));
+    g.restore();
 }
