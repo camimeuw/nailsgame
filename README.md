@@ -6,9 +6,10 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 
 - **Todo 2D (Canvas 2D):** sin motor, sin WebGL, sin librerías. Las uñas se dibujan con curvas y degradés (no son imágenes), así que no se ven pixeladas a ningún tamaño.
 - **Peso:** ~360 KB en total (código + 3 fuentes + la blonda). Lo único que es una imagen es la blonda de la bandeja; el resto (frascos, uñas, perlas y dibujos) se dibuja por código.
-- **No se tilda:** en reposo no corre nada de JavaScript (se dibuja solo cuando algo cambia). El titilar de los destellos del fondo lo hace el navegador con CSS (solo opacidad) y se apaga si el dispositivo pide "reducir movimiento".
+- **No se tilda:** en reposo no corre nada de JavaScript (se dibuja solo cuando algo cambia). El fondo y el marco de la ventana son CSS estático, sin animaciones.
 - **Brillo vivo:** el reflejo se mueve con el mouse / el dedo. Acabados: brillo, mate, glitter, cromo y perlado.
-- **Armado:** título al medio arriba, formas debajo, esmaltes a la izquierda (frascos en forma de estrella), la blonda con las 10 uñas en el óvalo del medio, acabados / dibujos / detalles a la derecha, pincel y tamaño abajo a la izquierda. El precio y **Comprar mi set** van aparte, en una barra al final: primero se diseña, después se compra. En el celu es una sola columna con pestañas.
+- **Estilo:** ventana de navegador de Windows retro (barra de título violeta a frambuesa, menú, barra de dirección, barra de estado y barra de tareas con reloj), con fondo de burbujas sobre `#E8C9CE`, paneles con relieve gris y botones biselados. El marco es solo decoración: en pantallas bajas se esconde lo que no entra (primero la barra de tareas, la de estado y la de dirección) para que el juego tenga lugar. No hay ningún dibujo de unicornio ni emojis.
+- **Armado:** título al medio arriba, formas debajo, esmaltes, pincel y detalles a la izquierda (frascos en forma de estrella), la blonda con las 10 uñas en el óvalo del medio, acabados y dibujos a la derecha. Si la pantalla es baja, las columnas de los costados se desplazan solas con su barra. El precio y **Comprar mi set** van aparte, en una barra al final: primero se diseña, después se compra. En el celu es una sola columna con pestañas.
 - **Dibujos y detalles con el color del esmalte elegido:** el dibujo y el pincel usan el frasco que tengas elegido (si queda casi igual al de la uña, se corre solo para que se vea).
 
 ## Correrlo / modificarlo
@@ -37,13 +38,14 @@ Las formas (almendra, estilete, coffin, cuadrada, redonda) están en `src/shapes
 
 ## Fondo y bandeja
 
-El fondo es liso, color `#E8C9CE` (variable `--bg` en `index.html`). La bandeja es la foto de la blonda (`public/lace.webp`, ya recortada: el negro es transparente y trae una sombra suave).
+El fondo es color `#E8C9CE` (variable `--bg` en `index.html`) con burbujas blancas hechas en CSS. Los colores de la ventana (gris `--face`, barra `--bar`, relieves `--out` / `--in`) están todos al principio del `<style>`. La bandeja es la foto de la blonda (`public/lace.webp`, ya recortada: el negro es transparente y trae una sombra suave).
 Las uñas se agrandan hasta casi tocar el borde del óvalo y quedan centradas adentro: las medidas del óvalo están en `OVAL` (`src/game.js`) y la proporción de la imagen en `--R` (`index.html`).
 Para cambiar la blonda, reemplazá `public/lace.webp` (recortada, con fondo transparente) y ajustá `OVAL` y `--R`.
 
 ## Fuentes
 
 - **From Me 2 You** (Imagex): solo el título "create your nails". El .zip dice *Free for personal use ONLY*: para vender con ella hay que pedir la licencia comercial o cambiarla.
-- **Essays 1743** (John Stracke, licencia LGPL): todo el texto secundario, en regular e itálica. Tiene tildes y ñ. Los números son de época (el 1 parece una I), por eso en los textos se escribe "diez".
+- **Essays 1743** (John Stracke, licencia LGPL): el precio, los textos de la ventana del pedido y el pie de la imagen, en regular e itálica. Tiene tildes y ñ. Los números son de época (el 1 parece una I), por eso en los textos se escribe "diez".
+- Botones, menús y paneles usan la fuente del sistema (Tahoma / Verdana / la que tenga el aparato), como en las ventanas de antes.
 
 Detalle en `public/fonts/LEEME-fuentes.txt`. Todas están en WOFF2 (el mismo dibujo, más liviano).

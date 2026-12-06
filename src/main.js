@@ -417,8 +417,8 @@ function refresh() {
     const left = $('#left'), right = $('#right'), panel = $('#panel');
     const keep = [left.scrollTop, right.scrollTop, panel.scrollTop];
     if (isDesktop()) {
-        left.replaceChildren(bottlesBox(), brushBox());
-        right.replaceChildren(finishesBox(), patternsBox(), detailsBox());
+        left.replaceChildren(bottlesBox(), brushBox(), detailsBox());
+        right.replaceChildren(finishesBox(), patternsBox());
         $('#tabs').replaceChildren();
         panel.replaceChildren();
     } else {
@@ -493,6 +493,11 @@ function wire() {
     });
     $('#btnBuy').addEventListener('click', () => openOrder({ game, state }));
     desktopQuery.addEventListener('change', refresh);
+    // el reloj de la barra de tareas
+    const clock = $('#clock');
+    const tick = () => { clock.textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }); };
+    tick();
+    setInterval(tick, 30000);
     const price = $('#price');
     if (SHOP.price != null) {
         price.hidden = false;
