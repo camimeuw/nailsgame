@@ -5,7 +5,7 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 **Para probarlo: abrí `disena-tus-unas.html` con doble clic.** Es un solo archivo (con las fuentes adentro), funciona sin internet y se puede subir tal cual a cualquier hosting (Netlify, Vercel, GitHub Pages, Tiendanube…).
 
 - **Todo 2D (Canvas 2D):** sin motor, sin WebGL, sin librerías. Las uñas se dibujan con curvas y degradés (no son imágenes), así que no se ven pixeladas a ningún tamaño.
-- **Peso:** ~230 KB en total (código + las dos fuentes). Sin imágenes: fondo, bandeja, frascos, perlas y dibujos se generan por código.
+- **Peso:** ~225 KB en total (código + las dos fuentes). Sin imágenes: fondo, bandeja, frascos, perlas y dibujos se generan por código.
 - **No se tilda:** en reposo no corre nada de JavaScript (se dibuja solo cuando algo cambia). El titilar de los destellos del fondo lo hace el navegador con CSS (solo opacidad) y se apaga si el dispositivo pide "reducir movimiento".
 - **Brillo vivo:** el reflejo se mueve con el mouse / el dedo. Acabados: brillo, mate, glitter, cromo y perlado.
 - **Armado como la referencia:** título al medio arriba, formas debajo, esmaltes a la izquierda (frascos en forma de estrella), bandeja con las 10 uñas al medio, acabados / dibujos / detalles a la derecha, precio y comprar arriba a la derecha, pincel y tamaño abajo a la izquierda. En el celu es una sola columna con pestañas.
@@ -41,7 +41,7 @@ Está en `src/background.js`: satén lila dibujado por código + dos capas de de
 
 ## Fuentes
 
-- **QWERTZ Tasten** (Anke Arnold, "donation ware", ver `public/fonts/LEEME-qwertz-tasten.txt`): solo para "create your nails" y los títulos cortos en inglés. No tiene ñ ni tildes. Si la tienda vende con ella, la autora pide una donación acorde.
-- **Graphers Blog** (ver `public/fonts/LEEME-graphers-blog.txt`): todos los textos. El .zip no traía licencia, así que confirmá que permita uso comercial.
+- **Graphers Blog** (ver `public/fonts/LEEME-graphers-blog.txt`): solo para el título "create your nails" y los títulos cortos en inglés. Está toda en mayúsculas. El .zip no traía licencia, así que confirmá que permita uso comercial.
+- **Goodbye Crewel World NF** (Nick's Fonts, ver `public/fonts/LEEME-goodbye-crewel-world.txt`): todo el texto secundario (botones, rótulos, pedido). Tiene ñ y tildes; la licencia permite uso comercial pero no modificar ni vender el archivo de la fuente.
 
-Las dos están en WOFF2 (la misma fuente, solo más liviana).
+Las dos están en WOFF2 (las mismas letras, sin tocar, solo más livianas).

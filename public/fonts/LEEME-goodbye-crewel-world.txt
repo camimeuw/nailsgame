@@ -1,0 +1,4 @@
+Goodbye Crewel World NF - Nick's Fonts.
+Licencia (resumen del archivo original): se puede usar en proyectos personales y comerciales (arte, logos, web graphics).
+No se puede modificar, ni vender la fuente como archivo de fuente.
+(archivo goodbye-crewel-world.woff2: son las mismas letras sin tocar, solo empaquetadas en WOFF2 que pesa menos.)

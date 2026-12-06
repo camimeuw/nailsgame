@@ -28,8 +28,8 @@ export function orderText(state, extra = {}) {
 // La tarjeta con el diseño: la bandeja con las 10 uñas sobre el fondo lila, con las fuentes del juego
 async function renderCard(game, state) {
     await Promise.all([
-        document.fonts.load('48px "Qwertz Tasten"', 'my nails').catch(() => {}),
-        document.fonts.load('28px "Graphers Blog"', 'ALMENDRA').catch(() => {})
+        document.fonts.load('48px "Graphers Blog"', 'MY NAILS').catch(() => {}),
+        document.fonts.load('28px "Goodbye Crewel World"', 'Almendra').catch(() => {})
     ]);
     const shot = game.capture();
     const W = 1200;
@@ -64,8 +64,8 @@ async function renderCard(game, state) {
     g.shadowColor = 'transparent';
     g.fillStyle = '#2b2236';
     g.textAlign = 'center';
-    g.font = '104px "Qwertz Tasten", "Trebuchet MS", sans-serif';
-    g.fillText('my nails', W / 2, 126);
+    g.font = '112px "Graphers Blog", "Arial Narrow", sans-serif';
+    g.fillText('MY NAILS', W / 2, 128);
     // bandeja
     const r = 54;
     const frame = g.createLinearGradient(pad - 10, head, W - pad + 10, head + imgH);
@@ -83,8 +83,8 @@ async function renderCard(game, state) {
     g.clip();
     g.drawImage(shot, pad, head, imgW, imgH);
     g.restore();
-    g.font = '50px "Graphers Blog", "Arial Narrow", sans-serif';
-    const caption = `${SHAPES[state.shape].label.toUpperCase()}  ·  SET DE 10 UÑAS`;
+    g.font = '52px "Goodbye Crewel World", "Trebuchet MS", sans-serif';
+    const caption = `${SHAPES[state.shape].label} · set de 10 uñas`;
     g.lineJoin = 'round';
     g.lineWidth = 14;
     g.strokeStyle = 'rgba(255,255,255,.95)';
