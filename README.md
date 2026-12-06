@@ -4,6 +4,8 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 
 **Para probarlo: abrí `disena-tus-unas.html` con doble clic.** Es un solo archivo (con las fuentes adentro), funciona sin internet y se puede subir tal cual a cualquier hosting (Netlify, Vercel, GitHub Pages, Tiendanube…).
 
+**GitHub Pages:** el `index.html` de la raíz es el mismo archivo ya armado (igual que `disena-tus-unas.html`), así que alcanza con publicar la raíz de la rama en Settings → Pages. Si cambiás algo, corré `npm run build` y subí también ese `index.html`: lo que se edita es `template.html` y `src/`, nunca el `index.html`.
+
 - **Todo 2D (Canvas 2D):** sin motor, sin WebGL, sin librerías. Las uñas se dibujan con curvas y degradés (no son imágenes), así que no se ven pixeladas a ningún tamaño.
 - **Peso:** ~165 KB en total (código + 3 fuentes + el fondo). La única imagen es el fondo; el resto (frascos, uñas, perlas y dibujos) se dibuja por código.
 - **No se tilda:** en reposo no corre nada de JavaScript (se dibuja solo cuando algo cambia). El fondo y el marco de la ventana son CSS estático, sin animaciones.
@@ -17,8 +19,8 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 
 ```bash
 npm install
-npm run dev      # desarrollo (http://localhost:5173)
-npm run build    # genera dist/index.html y disena-tus-unas.html (un solo archivo)
+npm run dev      # desarrollo (se abre template.html en http://localhost:5173)
+npm run build    # arma index.html y disena-tus-unas.html (un solo archivo) desde template.html
 ```
 
 ## Lo que vas a querer cambiar: `src/config.js`
@@ -39,9 +41,9 @@ Las formas (almendra, estilete, coffin, cuadrada, redonda) están en `src/shapes
 
 ## Fondo, ventana y lienzo
 
-El fondo es la foto de la colina (`public/bliss.webp`, 23 KB; se cambia en el `body` de `index.html`). **Ojo con la licencia:** es la foto "Bliss" de Windows XP, que tiene derechos de autor; sirve para probar, pero para vender conviene usar una foto propia o con licencia.
-Los colores de la ventana (azul `--frame`, beige `--face`, lienzo `--paper`, paneles `--pane`, barra `--luna`) están al principio del `<style>`. El lienzo es `--paper` (`#3a6ea5`, el azul del escritorio de Windows 2000): la imagen del pedido usa el mismo color. Para el teal clásico de Windows 95 probá `#008080`.
-Las uñas se acomodan solas para ocupar todo el lienzo (`place()` en `src/game.js`): primero se agrandan hasta que entren a lo alto y a lo ancho, y si sobra ancho se separan los dedos (hasta `GAP_MAX`). En el celu el lienzo es alto (`#view` en `index.html`, ~38 % del alto de la pantalla) para que las uñas queden grandes.
+El fondo es la foto de la colina (`public/bliss.webp`, 23 KB; se cambia en el `body` de `template.html`). **Ojo con la licencia:** es la foto "Bliss" de Windows XP, que tiene derechos de autor; sirve para probar, pero para vender conviene usar una foto propia o con licencia.
+Los colores de la ventana (en `template.html`: azul `--frame`, beige `--face`, lienzo `--paper`, paneles `--pane`, barra `--luna`) están al principio del `<style>`. El lienzo es `--paper` (`#3a6ea5`, el azul del escritorio de Windows 2000): la imagen del pedido usa el mismo color. Para el teal clásico de Windows 95 probá `#008080`.
+Las uñas se acomodan solas para ocupar todo el lienzo (`place()` en `src/game.js`): primero se agrandan hasta que entren a lo alto y a lo ancho, y si sobra ancho se separan los dedos (hasta `GAP_MAX`). En el celu el lienzo es alto (`#view` en `template.html`, ~38 % del alto de la pantalla) para que las uñas queden grandes.
 
 ## Fuentes
 

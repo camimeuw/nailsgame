@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0054e3">
+<title>Diseñá tus uñas</title>
+<style>
+@font-face { font-family: 'Libre Franklin'; src: url('/fonts/libre-franklin-bolditalic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Essays 1743'; src: url('/fonts/essays1743.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Essays 1743'; src: url('/fonts/essays1743-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+:root {
+  --title: 'Libre Franklin', 'Franklin Gothic Medium', 'Trebuchet MS', Tahoma, sans-serif;
+  --text: 'Essays 1743', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --ui: Tahoma, 'Segoe UI', Verdana, system-ui, sans-serif;
+  --win-font: 'Trebuchet MS', Tahoma, 'Segoe UI', system-ui, sans-serif;
+  --plain: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+  --paper: #3a6ea5;        /* el lienzo de Paint */
+  --face: #ece9d8;         /* beige de las ventanas de XP */
+  --line: #aca899;
+  --frame: #0054e3;        /* azul del marco */
+  --blue: #316ac5;         /* selección */
+  --pane: #d6dff7;         /* paneles laterales */
+  --pane-h: #c6d3f7;
+  --rose: #8a2a55;
+  --soft: #4d3a52;
+  --luna: linear-gradient(180deg, #0997ff 0, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+  --btn: linear-gradient(180deg, #fff 0, #ecebe5 86%, #d8d0c4 100%);
+  --btn-down: linear-gradient(180deg, #cdcac3 0, #e3e3db 8%, #e5e5de 94%, #f2f2f1 100%);
+  --sunk: inset 1px 1px #808080, inset 2px 2px #404040, inset -1px -1px #fff;
+  --wm: 6px;               /* margen de la ventana sobre el fondo */
+}
+*, ::before, ::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #4f8bd6 url('/bliss.webp') 36% 100% / cover no-repeat;
+  color: #000;
+  font-family: var(--ui);
+  font-size: 14px;
+  line-height: 1.2;
+  display: flex; flex-direction: column;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; -webkit-appearance: none; appearance: none; touch-action: manipulation; border-radius: 0; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+[hidden] { display: none !important; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: #a3bcee #eef2fc; } }
+::-webkit-scrollbar { width: 17px; height: 17px; }
+::-webkit-scrollbar-track { background: linear-gradient(90deg, #e6ebfa, #f7f9fe 50%, #e6ebfa); }
+::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #c9d9fb, #a3bcee); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #8aa5de; }
+
+/* ---------- título: sobre el cielo, arriba de la ventana ---------- */
+header { flex: none; text-align: center; min-width: 0; padding: 4px 8px 6px; }
+h1 {
+  margin: 0; font: italic 700 min(9.6vw, 50px)/1.15 var(--title); white-space: nowrap; color: #fff; letter-spacing: -.01em;
+  text-shadow: 0 2px 0 #1d4fb8, 2px 0 0 #1d4fb8, -2px 0 0 #1d4fb8, 0 -1px 0 #1d4fb8, 0 4px 8px rgba(0, 30, 120, .55);
+}
+
+/* ---------- la ventana de Paint ---------- */
+#win {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  width: calc(100% - 2 * var(--wm)); max-width: 640px; align-self: center; margin: 2px 0 var(--wm);
+  padding: 0 3px 3px; background: var(--frame); border-radius: 8px 8px 0 0; box-shadow: 2px 4px 14px rgba(0, 30, 90, .5);
+}
+#win > * { flex: none; }
+#win > :not(#titlebar) { background: var(--face); }
+#win > #app { flex: 1; min-height: 0; }
+#titlebar { display: flex; align-items: center; gap: 6px; height: 30px; margin: 0 -3px; padding: 0 5px 0 8px; background: var(--luna); border-radius: 8px 8px 0 0; color: #fff; font: bold 13px/1 var(--win-font); text-shadow: 1px 1px #0f1089; }
+#titlebar .ti { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ti::before { content: ""; display: inline-block; vertical-align: -2px; width: 14px; height: 14px; margin-right: 6px; border-radius: 50%; background: conic-gradient(#ff5da2 0 25%, #ffd23f 0 50%, #35c46a 0 75%, #3f8cff 0); box-shadow: 0 0 0 1px rgba(255, 255, 255, .8); }
+.wbtns { display: flex; gap: 2px; }
+.wb { position: relative; width: 21px; height: 21px; border: 1px solid #fff; border-radius: 3px; background: radial-gradient(circle at 90% 90%, #0054e9 0, #2263d5 55%, #4479e4 100%); }
+.wb.x { background: radial-gradient(circle at 90% 90%, #cc4600 0, #dc5c2c 55%, #e67a53 100%); }
+.wb::after { content: ""; position: absolute; background: #fff; }
+.wb.min::after { left: 4px; bottom: 4px; width: 7px; height: 3px; }
+.wb.max::after { left: 4px; top: 4px; width: 9px; height: 9px; background: none; border: 1px solid #fff; border-top-width: 3px; }
+.wb.x::before, .wb.x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 2px; margin: -1px 0 0 -5.5px; background: #fff; transform: rotate(45deg); }
+.wb.x::after { transform: rotate(-45deg); }
+#menubar { display: none; padding: 2px; font-size: 12px; }
+#menubar span { padding: 3px 8px; }
+#statusbar { display: none; padding: 2px 3px; font-size: 11px; border-top: 1px solid var(--line); }
+#statusbar span { display: block; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 1px 1px var(--line), inset -1px -1px #fff; }
+#taskbar { flex: none; display: none; align-items: stretch; gap: 6px; height: 30px; background: linear-gradient(180deg, #245edb 0, #3f8cf3 6%, #245edb 14%, #245edb 86%, #1941a5 100%); color: #fff; font: 13px/1 var(--win-font); }
+#taskbar .start { display: flex; align-items: center; gap: 6px; padding: 0 20px 0 10px; border-radius: 0 12px 12px 0; background: linear-gradient(180deg, #5eb25e 0, #3c9a3c 12%, #3b9a3b 80%, #2c7b2c 100%); box-shadow: inset 0 0 0 1px rgba(0, 60, 0, .3), 2px 0 3px rgba(0, 0, 0, .3); font: italic bold 17px/1 var(--win-font); text-shadow: 1px 1px #1b4d1b; }
+#taskbar .start::before { content: ""; width: 14px; height: 14px; background: conic-gradient(#ff7cc2 0 25%, #8f6bff 0 50%, #5ac8fa 0 75%, #7ee0b0 0); border-radius: 3px; transform: rotate(8deg); }
+#taskbar .task { align-self: center; flex: 0 1 190px; min-width: 0; display: flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 3px; white-space: nowrap; overflow: hidden; background: #1e52b7; box-shadow: inset 1px 1px 3px rgba(0, 0, 40, .55); }
+#taskbar #clock { margin-left: auto; white-space: nowrap; display: flex; align-items: center; padding: 0 12px; background: linear-gradient(180deg, #0c59b9, #139ee9 6%, #18b5f2 10%, #139ee9 14%, #0f8bd6 86%, #0c59b9 100%); border-left: 1px solid #1042af; box-shadow: inset 1px 0 #18bbff; }
+
+#app {
+  height: 100%; overflow: hidden; /* las letras de arriba son muy altas: que no estiren la página */
+  padding: 3px; display: grid; gap: 5px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "sheet" "dock" "buy";
+}
+#left, #right { display: none; }
+
+/* ---------- el lienzo: las 10 uñas lo más grandes posible ---------- */
+#canvasbox { grid-area: sheet; min-width: 0; display: grid; gap: 6px; padding: 4px 2px 2px; }
+#paintbox { min-width: 0; }
+#view { position: relative; display: block; min-width: 0; height: clamp(200px, 38dvh, 560px); background: var(--paper); box-shadow: var(--sunk); }
+#stage { position: absolute; inset: 0; }
+#gl { position: absolute; left: 0; top: 0; display: block; touch-action: none; outline: none; }
+#hint {
+  position: absolute; left: 50%; bottom: 3px; transform: translate(-50%, 4px); max-width: calc(100% - 24px);
+  width: max-content; padding: 2px 8px 3px; background: #ffffe1; color: #000; border: 1px solid #000; font: 12px/1.2 var(--ui); text-align: center;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .3);
+  opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 2;
+}
+#hint.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- botones de XP ---------- */
+.pill, #tools button, .btn, .buy { border: 1px solid #003c74; border-radius: 3px; background: var(--btn); color: #000; font-family: var(--ui); }
+.pill:active, #tools button:not(:disabled):active, .btn:active { background: var(--btn-down); }
+@media (hover: hover) { .pill:hover:not(.on), #tools button:hover:not(:disabled), .btn:hover { box-shadow: inset 0 0 0 2px #f8b330; } }
+.pill { padding: 9px clamp(4px, 1.5vw, 8px) 10px; font-size: clamp(11px, 3.2vw, 14px); line-height: 1.1; }
+.pill.on { background: linear-gradient(180deg, #c1d2ee, #e3ecfd); border-color: var(--blue); box-shadow: inset 1px 1px 2px rgba(0, 0, 60, .25); font-weight: bold; }
+#shapes { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; padding: 0 4px; }
+#tools { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; align-items: center; padding: 0 4px; }
+.sm { display: inline; }
+.lg { display: none; }
+#tools button { padding: 8px 12px 9px; font-size: clamp(12px, 3.6vw, 14px); line-height: 1.1; }
+#tools button:disabled { color: #aca899; border-color: #c9c7ba; background: #f4f2e8; cursor: default; }
+#tools .armed { color: #b0003a; font-weight: bold; }
+#btnClear.armed span { display: none; }
+#btnClear.armed::after { content: '¿segura?'; }
+/* casilla de XP */
+#tools #btnAll { position: relative; display: inline-flex; align-items: center; border: 0; border-radius: 0; background: none; padding: 6px 8px 7px 2px; }
+#btnAll::before { content: ""; width: 14px; height: 14px; margin-right: 6px; flex: none; background: linear-gradient(135deg, #dcdcd7, #fff 60%); border: 1px solid #1c5180; border-radius: 2px; }
+#btnAll.on::after { content: ""; position: absolute; left: 7px; top: 50%; width: 4px; height: 8px; margin-top: -7px; border: solid #21a121; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#tools #btnAll:hover, #tools #btnAll:active { box-shadow: none; background: none; }
+
+/* ---------- comprar: al final, aparte del diseño ---------- */
+#buybar { grid-area: buy; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px 3px; border-top: 1px solid var(--line); box-shadow: inset 0 1px #fff; min-width: 0; }
+.price { margin: 0; display: grid; line-height: 1.05; padding: 3px 10px 4px; background: #fff; border: 1px solid #7f9db9; font: italic 400 15px/1.05 var(--text); color: var(--soft); }
+.price b { font-style: normal; font-weight: 400; font-size: 26px; color: #000; }
+.buy { padding: 10px 22px 11px; font-size: 15px; font-weight: bold; line-height: 1.05; white-space: nowrap; background: linear-gradient(180deg, #ffe3f1 0, #ffb8dc 88%, #f2a0cb 100%); border: 1px solid var(--rose); border-radius: 4px; box-shadow: inset 0 0 0 1px #fff; }
+.buy:active { background: linear-gradient(180deg, #f2a0cb, #ffb8dc); box-shadow: inset 1px 1px 3px rgba(80, 0, 40, .35); }
+
+/* ---------- paneles: como los de una carpeta de XP ---------- */
+.box { background: var(--pane); border-radius: 6px 6px 0 0; min-width: 0; padding-bottom: 2px; }
+.box h2 { margin: 0; padding: 6px 10px; background: linear-gradient(90deg, #fff 0, var(--pane-h) 100%); border-radius: 6px 6px 0 0; color: #215dc6; text-align: left; font: bold 12px/1.1 var(--ui); }
+.box > :not(h2) { margin: 10px 8px; }
+.box .pill { font-size: 13px; padding: 6px 16px 7px; }
+
+.bottles { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 10px 4px; }
+.bottle { position: relative; display: grid; justify-items: center; padding: 3px 0; }
+.bottle canvas { position: relative; display: block; max-width: 100%; height: auto; transition: transform .12s; }
+.bottle::before { content: ""; position: absolute; inset: -1px; background: var(--blue); opacity: 0; }
+.bottle.on::before { opacity: .26; outline: 1px dotted #000; outline-offset: -1px; }
+.bottle.on canvas { transform: translateY(-3px); }
+
+.sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px 4px; }
+.sw { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; padding: 3px 0 2px; font-size: clamp(12px, 3.5vw, 13px); line-height: 1.1; text-align: center; }
+.sw .c { display: block; width: min(54px, 100%); aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(0, 30, 90, .5); }
+.sw .c canvas { display: block; width: 100% !important; height: 100% !important; }
+.sw .lb { max-width: 100%; padding: 1px 2px 2px; overflow-wrap: break-word; border: 1px dotted transparent; }
+.sw.on .lb { background: var(--blue); color: #fff; border-color: #fff; outline: 1px dotted #000; }
+.sw.on .c { border-color: var(--blue); }
+
+.pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.size { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; font-size: 13px; }
+.brushbox .pills + .size { margin-top: 16px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #fff; border: 1px solid #7f9db9; border-radius: 2px; }
+input[type=range]::-moz-range-track { height: 4px; background: #fff; border: 1px solid #7f9db9; border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 22px; margin-top: -10px; background: linear-gradient(90deg, #fff, #cfdcf5); border: 1px solid #1c5180; border-radius: 3px; }
+input[type=range]::-moz-range-thumb { width: 10px; height: 20px; background: linear-gradient(90deg, #fff, #cfdcf5); border: 1px solid #1c5180; border-radius: 3px; }
+
+/* ---------- parte de abajo en el celu: solapas de XP ---------- */
+#dock { grid-area: dock; display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+#tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 2px; position: relative; z-index: 1; align-items: end; }
+.tab { margin: 3px -1px 0 0; padding: 7px 0 6px; font-size: clamp(11px, 3.4vw, 13px); line-height: 1.1; white-space: nowrap; overflow: hidden; color: #000; background: linear-gradient(#fff, #ecebe5); border: 1px solid #919b9c; border-bottom: 0; border-radius: 3px 3px 0 0; }
+.tab.on { position: relative; z-index: 2; margin-top: 0; margin-bottom: -1px; padding: 7px 0 7px; background: #fcfcfe; border-top: 3px solid #ffc83c; font-weight: bold; }
+#panel { padding: 10px 8px 12px; background: #fcfcfe; border: 1px solid #919b9c; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+#panel .box { background: none; border-radius: 0; padding: 0; }
+#panel .box > :not(h2) { margin: 0; }
+#panel .box h2 { display: none; }
+#panel .bottlebox h2 { display: block; margin: 0 0 10px; border-radius: 3px; }
+
+/* ---------- ventanas de diálogo ---------- */
+#modal { position: fixed; inset: 0; z-index: 10; background: rgba(0, 30, 90, .4); display: grid; place-items: center; padding: 12px; }
+#modal .card {
+  position: relative; max-width: 520px; width: 100%; max-height: 100%; overflow: auto; background: var(--face); border: 3px solid var(--frame); border-top: 0; border-radius: 8px 8px 0 0;
+  box-shadow: 3px 5px 14px rgba(0, 0, 0, .5); padding: 40px 14px 14px; display: grid; gap: 8px; text-align: center;
+}
+#modal .card::before { content: "Mi pedido"; position: absolute; left: 0; right: 0; top: 0; height: 30px; padding: 8px 8px; background: var(--luna); border-radius: 5px 5px 0 0; color: #fff; text-align: left; font: bold 13px/14px var(--win-font); text-shadow: 1px 1px #0f1089; }
+#modal .card::after { content: "×"; position: absolute; right: 5px; top: 4px; width: 21px; height: 21px; border: 1px solid #fff; border-radius: 3px; background: radial-gradient(circle at 90% 90%, #cc4600 0, #dc5c2c 55%, #e67a53 100%); color: #fff; text-align: center; font: bold 17px/18px var(--win-font); }
+#modal h2 { margin: 0; font: 400 clamp(38px, 10vw, 50px)/1.1 var(--title); color: var(--rose); text-shadow: 2px 2px 0 #fff; }
+#modal img { width: auto; max-width: 100%; max-height: 33dvh; justify-self: center; border: 1px solid #7f9db9; padding: 2px; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; background: #fff; }
+#modal p { margin: 0; font: 400 17px/1.2 var(--text); }
+#modal .total b { font-size: 28px; font-weight: 400; }
+#modal label { display: grid; gap: 3px; text-align: left; font-size: 13px; }
+#modal input, #modal textarea {
+  font: 16px/1.3 var(--plain); padding: 6px 8px; border: 1px solid #7f9db9; background: #fff; color: #000;
+  -webkit-user-select: text; user-select: text; width: 100%; resize: none;
+}
+.btns { display: flex; flex-wrap: wrap; gap: 9px 12px; justify-content: center; align-items: center; margin-top: 4px; }
+.btn { display: inline-block; padding: 9px 18px 10px; font-size: 14px; line-height: 1.05; color: #000; text-decoration: none; }
+.btn:first-child { background: linear-gradient(180deg, #ffe3f1 0, #ffb8dc 88%, #f2a0cb 100%); border-color: var(--rose); font-weight: bold; box-shadow: inset 0 0 0 1px #fff; }
+#oMsg { min-height: 1.2em; font: italic 16px/1.2 var(--text); color: var(--soft); }
+#fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; font-size: 20px; background: var(--face); z-index: 20; }
+
+/* ---------- el marco según el alto de la pantalla ---------- */
+@media (min-height: 700px) { #menubar, #statusbar { display: block; } #menubar { display: flex; } }
+@media (max-height: 699px) { #menubar, #statusbar, #taskbar { display: none !important; } #titlebar { height: 26px; } }
+@media (min-height: 760px) { #taskbar { display: flex; } }
+@media (min-width: 700px) and (max-height: 859px) { #taskbar { display: none !important; } }
+
+/* ---------- celu: pantalla baja = todo un poco más compacto ---------- */
+@media (max-height: 760px) and (max-width: 699px) {
+  #app { gap: 4px; }
+  #canvasbox { gap: 4px; }
+  h1 { font-size: min(9.2vw, 42px); }
+  #view { height: clamp(190px, 37dvh, 560px); }
+  .buy { padding: 8px 16px 9px; }
+  .price b { font-size: 22px; }
+}
+@media (max-height: 640px) and (max-width: 699px) {
+  h1 { font-size: min(8vw, 30px); line-height: 1.1; }
+  #view { height: clamp(170px, 35dvh, 560px); }
+  .pill { padding: 7px 5px 8px; }
+  #buybar { padding: 4px 4px 2px; }
+  .buy { padding: 6px 14px 7px; font-size: 14px; }
+  .price { padding: 2px 8px 3px; font-size: 13px; }
+  .price b { font-size: 19px; }
+  #tools button { padding: 3px 10px 4px; }
+  .tab { padding-top: 3px; padding-bottom: 3px; }
+  .tab.on { padding-top: 4px; }
+  #panel { padding-top: 8px; }
+}
+@media (max-width: 340px) { .tab { font-size: 10.5px; } .pill { font-size: 10.5px; padding-left: 3px; padding-right: 3px; } #shapes { gap: 2px; padding: 0 2px; } }
+
+/* ---------- compu y tablet acostada ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  :root { --wm: clamp(10px, 2.6vw, 48px); }
+  header { padding-top: 4px; }
+  h1 { font-size: clamp(38px, 4.2vw, 60px); }
+  #win { max-width: 1560px; margin-bottom: 10px; }
+  #app {
+    padding: 6px; gap: 8px clamp(10px, 1.4vw, 20px);
+    grid-template-columns: clamp(210px, 19vw, 250px) minmax(0, 1fr) clamp(236px, 21vw, 290px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "left sheet right" "buy buy buy";
+  }
+  #canvasbox { grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; gap: 8px; padding: 4px 2px 2px; }
+  #paintbox { display: grid; grid-template-columns: minmax(0, 1fr) 17px; grid-template-rows: minmax(0, 1fr) 17px; min-height: 0; background: var(--face); }
+  #view { grid-column: 1; grid-row: 1; height: 100%; }
+  /* barras de desplazamiento de adorno, como las del Paint */
+  #paintbox::before, #paintbox::after { content: ""; pointer-events: none; }
+  #paintbox::before {
+    grid-column: 2; grid-row: 1;
+    background:
+      conic-gradient(from 135deg at 50% 0, #4d6185 0 90deg, transparent 0) 50% 6px / 7px 4px no-repeat,
+      conic-gradient(from -45deg at 50% 100%, #4d6185 0 90deg, transparent 0) 50% calc(100% - 7px) / 7px 4px no-repeat,
+      linear-gradient(90deg, #c9d9fb, #a3bcee) 1px 1px / 15px 15px no-repeat,
+      linear-gradient(90deg, #c9d9fb, #a3bcee) 1px calc(100% - 1px) / 15px 15px no-repeat,
+      linear-gradient(90deg, #c4d5f8, #9db8ee) 1px 22px / 15px 34% no-repeat,
+      linear-gradient(90deg, #e6ebfa, #f7f9fe 50%, #e6ebfa);
+  }
+  #paintbox::after {
+    grid-column: 1; grid-row: 2;
+    background:
+      conic-gradient(from 45deg at 0 50%, #4d6185 0 90deg, transparent 0) 6px 50% / 4px 7px no-repeat,
+      conic-gradient(from 225deg at 100% 50%, #4d6185 0 90deg, transparent 0) calc(100% - 7px) 50% / 4px 7px no-repeat,
+      linear-gradient(#c9d9fb, #a3bcee) 1px 1px / 15px 15px no-repeat,
+      linear-gradient(#c9d9fb, #a3bcee) calc(100% - 1px) 1px / 15px 15px no-repeat,
+      linear-gradient(#c4d5f8, #9db8ee) 22px 1px / 38% 15px no-repeat,
+      linear-gradient(#e6ebfa, #f7f9fe 50%, #e6ebfa);
+  }
+  .sm { display: none !important; }
+  .lg { display: inline !important; }
+  .pill { font-size: clamp(12.5px, 1.05vw, 14px); padding: 6px clamp(9px, 1.15vw, 16px) 7px; }
+  #left, #right { display: grid; gap: 10px; align-content: start; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 2px 4px 0; }
+  #left { grid-area: left; }
+  #right { grid-area: right; }
+  .bottles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sws { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sw { font-size: 12.5px; }
+  #dock { display: none; }
+  #buybar { justify-self: center; justify-content: center; gap: 20px; padding: 6px 14px 3px; }
+}
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 600px) {
+  #win { margin-bottom: 4px; }
+  header { padding: 0 8px; }
+  h1 { font-size: 28px; line-height: 1.1; }
+  #app { padding: 3px; gap: 4px 10px; grid-template-columns: clamp(150px, 18vw, 230px) minmax(0, 1fr) clamp(160px, 19vw, 250px); }
+  #canvasbox { gap: 4px; }
+  .pill { padding: 4px 9px 5px; font-size: 12px; }
+  #tools button { padding: 4px 10px 5px; font-size: 12px; }
+  #buybar { padding: 3px 10px 2px; gap: 14px; }
+  .buy { padding: 4px 14px 5px; font-size: 13px; }
+  .price { padding: 1px 8px 2px; font-size: 12px; }
+  .price b { font-size: 17px; }
+  .box > :not(h2) { margin: 8px 6px 8px; }
+  .sw { font-size: 12px; }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>create your nails</h1>
+</header>
+<div id="win">
+  <div id="titlebar" aria-hidden="true">
+    <span class="ti">mis uñas - Paint</span>
+    <span class="wbtns"><i class="wb min"></i><i class="wb max"></i><i class="wb x"></i></span>
+  </div>
+  <div id="menubar" aria-hidden="true"><span>Archivo</span><span>Edición</span><span>Ver</span><span>Imagen</span><span>Colores</span><span>Ayuda</span></div>
+  <div id="app">
+    <div id="canvasbox">
+      <nav id="shapes" aria-label="Forma de la uña"></nav>
+
+      <div id="paintbox">
+        <main id="view">
+          <div id="stage">
+            <canvas id="gl" aria-label="Tus 10 uñas: tocá una para pintarla"></canvas>
+            <div id="hint" role="status"></div>
+          </div>
+        </main>
+      </div>
+
+      <div id="tools">
+        <button id="btnAll" type="button" aria-pressed="false"><span class="lg">las diez juntas</span><span class="sm">las diez</span></button>
+        <button id="btnUndo" type="button" disabled>deshacer</button>
+        <button id="btnClear" type="button"><span class="lg">borrar todo</span><span class="sm">borrar</span></button>
+      </div>
+    </div>
+
+    <aside id="left" aria-label="Esmaltes y pincel"></aside>
+    <aside id="right" aria-label="Acabados y dibujos"></aside>
+
+    <section id="dock">
+      <nav id="tabs" role="tablist"></nav>
+      <div id="panel"></div>
+    </section>
+
+    <footer id="buybar">
+      <p class="price" id="price" hidden></p>
+      <button class="buy" id="btnBuy" type="button">Comprar mi set</button>
+    </footer>
+  </div>
+  <div id="statusbar" aria-hidden="true"><span>Para obtener ayuda, haga clic en Temas de ayuda en el menú Ayuda.</span></div>
+</div>
+<div id="taskbar" aria-hidden="true"><span class="start">inicio</span><span class="task">mis uñas - Paint</span><span id="clock"></span></div>
+
+<div id="modal" hidden>
+  <div class="card" id="modalCard"></div>
+</div>
+<div id="fail" hidden>No pudimos abrir el juego en este navegador. Probá con Chrome o Safari actualizados.</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

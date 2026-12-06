@@ -12,7 +12,7 @@ const js = (await build({
     write: false
 })).outputFiles[0].text;
 
-let html = readFileSync('index.html', 'utf8');
+let html = readFileSync('template.html', 'utf8');
 html = html.replace(/url\('\/(fonts\/[^']+)'\)/g, (_, file) => {
     const b64 = readFileSync(`public/${file}`).toString('base64');
     const mime = file.endsWith('.woff2') ? 'font/woff2' : 'font/ttf';
@@ -20,10 +20,12 @@ html = html.replace(/url\('\/(fonts\/[^']+)'\)/g, (_, file) => {
 });
 html = html.replace(/url\('\/(bliss\.webp)'\)/g, (_, file) => `url('data:image/webp;base64,${readFileSync(`public/${file}`).toString('base64')}')`);
 const tag = '<script type="module" src="/src/main.js"></script>';
-if (!html.includes(tag)) throw new Error('No encontré el <script> de entrada en index.html');
+if (!html.includes(tag)) throw new Error('No encontré el <script> de entrada en template.html');
 html = html.replace(tag, () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script>`);
 
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);
+// index.html en la raíz = el archivo ya armado: así GitHub Pages (y cualquier hosting que sirva la carpeta) funciona sin configurar nada
+copyFileSync('dist/index.html', 'index.html');
 copyFileSync('dist/index.html', 'disena-tus-unas.html');
-console.log(`listo: dist/index.html y disena-tus-unas.html (${(html.length / 1024).toFixed(0)} KB)`);
+console.log(`listo: index.html, dist/index.html y disena-tus-unas.html (${(html.length / 1024).toFixed(0)} KB)`);
