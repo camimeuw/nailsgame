@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b9a6d0">
+<meta name="theme-color" content="#E8C9CE">
 <title>Diseñá tus uñas</title>
 <style>
-@font-face { font-family: 'Goodbye Crewel World'; src: url('/fonts/goodbye-crewel-world.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Graphers Blog'; src: url('/fonts/graphers-blog.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Midnight Constellations'; src: url('/fonts/midnight-constellations.woff2') format('woff2'); font-display: swap; size-adjust: 112%; }
+@font-face { font-family: 'From Me 2 You'; src: url('/fonts/from-me-2-you.woff2') format('woff2'); font-display: swap; }
 :root {
-  --title: 'Graphers Blog', 'Arial Narrow', 'Trebuchet MS', system-ui, sans-serif;
-  --text: 'Goodbye Crewel World', 'Trebuchet MS', system-ui, sans-serif;
+  --title: 'From Me 2 You', 'Segoe Script', 'Brush Script MT', cursive;
+  --text: 'Midnight Constellations', 'Trebuchet MS', system-ui, sans-serif;
   --plain: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
   --ink: #2b2236;
-  --lilac: #b9a6d0;
-  --lilac-l: #ece3f7;
+  --bg: #E8C9CE;
+  --bg-l: #f8ebed;
+  --R: 1.4133; /* proporción de la blonda (public/lace.webp) */
   --pink: #f677ae;
   --pink-l: #ffc4de;
   --glass: rgba(255, 255, 255, .44);
@@ -25,12 +26,13 @@ html, body { height: 100%; margin: 0; }
 body {
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--lilac);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--text);
   font-size: 20px;
   line-height: 1.15;
   -webkit-text-size-adjust: 100%;
+  -webkit-text-stroke: .3px; /* la fuente es muy finita: así se lee mejor */
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
@@ -38,15 +40,6 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 3px #fff; }
 [hidden] { display: none !important; }
-
-/* ---------- fondo: satén lila con destellos que titilan ---------- */
-#bg { position: fixed; inset: 0; z-index: 0; background: var(--lilac) center / cover no-repeat; pointer-events: none; }
-#bg div { position: absolute; inset: 0; background-size: 520px 520px; will-change: opacity; }
-#bg .spA { animation: twA 3.4s ease-in-out infinite; }
-#bg .spB { animation: twB 3.4s ease-in-out infinite; background-position: 190px 110px; }
-@keyframes twA { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
-@keyframes twB { 0%, 100% { opacity: .1; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { #bg div { animation: none; } #bg .spB { display: none; } }
 
 #app {
   position: relative; z-index: 1;
@@ -66,7 +59,7 @@ header {
   grid-template-areas: "t" "b";
 }
 h1 {
-  grid-area: t; margin: 0 0 2px; font: 400 clamp(32px, 9.4vw, 54px)/1.14 var(--title); text-align: center; color: var(--ink); letter-spacing: .02em;
+  grid-area: t; margin: 0; padding-top: .14em; -webkit-text-stroke: 0; font: 400 min(11.4vw, 62px)/1.3 var(--title); text-align: center; color: var(--ink); white-space: nowrap;
   text-shadow: 0 0 12px rgba(255, 255, 255, .7);
 }
 .sub { grid-area: s; margin: 0; font-size: 25px; line-height: 1.05; display: none; }
@@ -76,7 +69,7 @@ h1 {
 .buywrap { grid-area: b; }
 .bp { margin-left: .35em; }
 .buy {
-  display: block; padding: 8px 20px 9px; border: 2px solid var(--ink); border-radius: 999px; font-size: 25px; line-height: 1.05; white-space: nowrap;
+  display: block; padding: 8px 20px 9px; border: 2px solid var(--ink); border-radius: 999px; font-size: 22px; line-height: 1.05; white-space: nowrap;
   background: linear-gradient(#ffd9ea 0%, #ffa6cf 48%, #f776b0 52%, #ff9cca 100%);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 3px 0 rgba(43, 34, 54, .55), 0 7px 14px rgba(70, 30, 110, .3);
 }
@@ -85,27 +78,19 @@ h1 {
 /* ---------- formas ---------- */
 #shapes { grid-area: shapes; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .pill {
-  padding: 4px 15px 5px; border: 2px solid var(--ink); border-radius: 999px; background: var(--glass);
-  font-size: clamp(17px, 4.9vw, 23px); line-height: 1.1; box-shadow: 0 2px 0 rgba(43, 34, 54, .4);
+  padding: 4px 13px 5px; border: 2px solid var(--ink); border-radius: 999px; background: var(--glass);
+  font-size: clamp(14px, 3.9vw, 21px); line-height: 1.1; box-shadow: 0 2px 0 rgba(43, 34, 54, .4);
 }
 .pill.on { background: linear-gradient(#ffd9ea, #ff9ccb); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .8), 0 2px 0 rgba(43, 34, 54, .55); }
 .pill:active { transform: translateY(1px); }
 
-/* ---------- la bandeja con las 10 uñas ---------- */
-#view {
-  grid-area: stage; position: relative; width: 100%; height: min(calc((100vw - 24px) * 1.02), 40dvh); max-height: 100%;
-  padding: 7px; border-radius: 32px;
-  background: linear-gradient(135deg, #ffffff 0%, #b3b9cd 14%, #f6f7fb 27%, #8b92ab 45%, #ffffff 60%, #a2a8c0 78%, #f1f2f8 100%);
-  box-shadow: 0 0 0 2px var(--ink), 0 16px 30px rgba(55, 30, 95, .35), inset 0 2px 0 rgba(255, 255, 255, .9);
-}
-#stage {
-  position: relative; width: 100%; height: 100%; border-radius: 25px; overflow: hidden;
-  background: radial-gradient(ellipse at 32% 22%, #ffffff 0%, #f7f2fd 42%, #e4d9f4 100%);
-  box-shadow: inset 0 0 0 2px rgba(43, 34, 54, .85), inset 0 5px 14px rgba(70, 45, 110, .28);
-}
+/* ---------- la bandeja: una blonda, con las 10 uñas en el óvalo del medio ---------- */
+#view { grid-area: stage; container-type: size; display: grid; place-items: center; min-height: 0; margin: 0 -12px; height: min(100vw / var(--R), 40dvh); }
+#stage { position: relative; width: 100%; aspect-ratio: var(--R); width: min(100cqw, calc(100cqh * var(--R))); }
+#lace { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
 #gl { position: absolute; left: 0; top: 0; display: block; touch-action: none; outline: none; }
 #hint {
-  position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 6px); max-width: calc(100% - 24px);
+  position: absolute; left: 50%; bottom: 3%; transform: translate(-50%, 6px); max-width: calc(100% - 24px);
   width: max-content; padding: 4px 16px 5px; border-radius: 999px; background: var(--ink); color: #fff; font-size: clamp(16px, 4.5vw, 20px); line-height: 1.1; text-align: center;
   opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 2;
 }
@@ -161,7 +146,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 #dock { grid-area: dock; display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
 #tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; padding: 0 8px; }
 .tab {
-  padding: 5px 0 4px; font-size: clamp(13px, 3.8vw, 19px); line-height: 1.1; white-space: nowrap; overflow: hidden;
+  padding: 5px 0 4px; font-size: clamp(11px, 3.1vw, 18px); line-height: 1.1; white-space: nowrap; overflow: hidden;
   background: rgba(255, 255, 255, .36); border: 2px solid var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0;
 }
 .tab.on { background: rgba(255, 255, 255, .8); }
@@ -176,7 +161,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   max-width: 520px; width: 100%; max-height: 100%; overflow: auto; background: #fcf9ff; border: 2px solid var(--ink);
   padding: 14px 16px 16px; border-radius: 26px; box-shadow: 0 18px 44px rgba(30, 15, 55, .5); display: grid; gap: 7px; text-align: center;
 }
-#modal h2 { margin: 0; padding-top: 6px; font: 400 clamp(32px, 8vw, 44px)/1.05 var(--title); letter-spacing: .02em; }
+#modal h2 { margin: 0; padding-top: 6px; font: 400 clamp(40px, 10vw, 54px)/1.1 var(--title); }
 #modal img { width: auto; max-width: 100%; max-height: 33dvh; justify-self: center; border: 2px solid var(--ink); border-radius: 16px; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; background: #fff; }
 #modal p { margin: 0; font-size: 21px; line-height: 1.15; }
 #modal .total b { font-size: 34px; font-weight: 400; }
@@ -192,29 +177,28 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 3px 0 rgba(43, 34, 54, .55);
 }
 .btn.alt { background: #fff; box-shadow: 0 3px 0 rgba(43, 34, 54, .55); }
-.btn.soft { background: var(--lilac-l); box-shadow: 0 3px 0 rgba(43, 34, 54, .55); }
+.btn.soft { background: var(--bg-l); box-shadow: 0 3px 0 rgba(43, 34, 54, .55); }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(43, 34, 54, .55); }
 #oMsg { min-height: 1.2em; }
-#fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; font-size: 26px; background: var(--lilac); z-index: 20; }
+#fail { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; font-size: 26px; background: var(--bg); z-index: 20; }
 
 /* ---------- celu: pantalla baja = encabezado más chico ---------- */
 @media (max-height: 720px) and (max-width: 699px) {
   #app { gap: 6px; padding-top: 6px; }
-  h1 { font-size: clamp(28px, 8.4vw, 44px); }
-  #view { height: min(calc((100vw - 24px) * 1.02), 38dvh); }
-  .pill { padding: 2px 11px 3px; font-size: 17px; }
-  .buy { padding: 6px 16px 7px; font-size: 22px; }
+  h1 { font-size: min(10.6vw, 52px); }
+  #view { height: min(100vw / var(--R), 38dvh); }
+  .pill { padding: 2px 10px 3px; font-size: 15px; }
+  .buy { padding: 6px 16px 7px; font-size: 20px; }
 }
 
-@media (max-width: 340px) { .tab { font-size: 13px; } }
+@media (max-width: 340px) { .tab { font-size: 10.5px; } }
 @media (max-height: 640px) and (max-width: 699px) {
   #app { gap: 5px; padding-top: 5px; padding-bottom: 6px; }
-  h1 { font-size: min(7.6vw, 30px); white-space: nowrap; line-height: 1.05; }
-  #view { height: min(calc((100vw - 24px) * 1.02), 34dvh); padding: 5px; border-radius: 24px; }
-  #stage { border-radius: 19px; }
-  .pill { padding: 1px 10px 2px; font-size: 16px; }
+  h1 { font-size: min(9.2vw, 38px); line-height: 1.15; }
+  #view { height: min(100vw / var(--R), 34dvh); }
+  .pill { padding: 1px 9px 2px; font-size: 14px; }
   #shapes { gap: 4px; }
-  .buy { padding: 4px 14px 5px; font-size: 20px; }
+  .buy { padding: 4px 14px 5px; font-size: 18px; }
   #tools { padding-top: 0; padding-bottom: 0; }
   #tools button { padding-top: 1px; padding-bottom: 1px; }
   .tab { padding-top: 3px; padding-bottom: 2px; }
@@ -230,16 +214,15 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     grid-template-areas: "head head head" "shapes shapes shapes" "left stage right" "left tools right";
   }
   header { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: ". t p" ". s b"; justify-items: stretch; gap: 0 20px; }
-  h1 { font-size: clamp(32px, 4.1vw, 58px); white-space: nowrap; }
+  h1 { font-size: clamp(40px, 5.2vw, 76px); }
   .sub { display: block; justify-self: center; align-self: start; margin-top: .3em; }
   .price { display: block; justify-self: end; align-self: end; text-align: right; margin-bottom: 4px; }
   .buywrap { justify-self: end; align-self: start; }
   .bp { display: none; }
   .sm { display: none !important; }
   .lg { display: inline !important; }
-  .pill { font-size: 23px; padding: 4px 18px 5px; }
-  #view { grid-area: stage; height: 100%; max-height: none; border-radius: clamp(30px, 3.4vw, 48px); }
-  #stage { border-radius: calc(clamp(30px, 3.4vw, 48px) - 7px); }
+  .pill { font-size: 20px; padding: 4px 16px 5px; }
+  #view { grid-area: stage; height: 100%; margin: 0; }
   #left, #right {
     display: grid; gap: 12px; align-content: start; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 3px 6px;
     scrollbar-width: thin; scrollbar-color: rgba(43, 34, 54, .55) transparent;
@@ -254,7 +237,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 }
 @media (min-width: 700px) and (orientation: landscape) and (max-height: 600px) {
   #app { padding-top: 6px; padding-bottom: 6px; gap: 5px 12px; grid-template-columns: clamp(170px, 21vw, 230px) minmax(0, 1fr) clamp(186px, 22vw, 250px); }
-  h1 { font-size: 30px; }
+  h1 { font-size: 40px; line-height: 1.1; }
   .sub { display: none; }
   header { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: ". t b"; }
   .price { display: none; }
@@ -272,7 +255,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 </style>
 </head>
 <body>
-<div id="bg" aria-hidden="true"></div>
 <div id="app">
   <header>
     <h1>create your nails</h1>
@@ -287,6 +269,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
   <main id="view">
     <div id="stage">
+      <img id="lace" alt="" src="/lace.webp" draggable="false">
       <canvas id="gl" aria-label="Tus 10 uñas: tocá una para pintarla"></canvas>
       <div id="hint" role="status"></div>
     </div>

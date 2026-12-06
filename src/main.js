@@ -6,7 +6,6 @@ import {
 import { Design } from './design.js';
 import { openOrder } from './order.js';
 import { SHOP } from './config.js';
-import { paintBackground } from './background.js';
 
 // ------------------------------------------------------------------ estado
 const TABS = [
@@ -214,7 +213,7 @@ function el(tag, cls, text) {
     return e;
 }
 const nameOf = (list, key) => (list.find((e) => e[0] === key) || [])[1] || '';
-const polishName = () => (POLISH.find((p) => p[1] === state.polish) || ['—'])[0];
+const polishName = () => (POLISH.find((p) => p[1] === state.polish) || ['-'])[0];
 
 function bottlesBox() {
     const box = el('section', 'box bottlebox');
@@ -449,7 +448,7 @@ function hintText() {
         case 'brush': t = state.eraser ? 'Pasá el dedo para borrar' : `Dibujá en ${color} sobre la uña`; break;
         default: t = 'Tocá o arrastrá sobre las uñas';
     }
-    return t + (state.all && MULTI.has(state.tool) ? ' · a las 10' : '');
+    return t + (state.all && MULTI.has(state.tool) ? ' - a las 10' : '');
 }
 let hintTimer;
 function showHint(text) {
@@ -507,9 +506,8 @@ function wire() {
 // ------------------------------------------------------------------ arranque
 async function start() {
     try {
-        paintBackground($('#bg'));
         wire();
-        game = createGame({ canvas: $('#gl'), stage: $('#stage'), designs: state.designs, shapeKey: state.shape });
+        game = createGame({ canvas: $('#gl'), stage: $('#stage'), lace: $('#lace'), designs: state.designs, shapeKey: state.shape });
         buildShapes();
         refresh();
         syncUndo();

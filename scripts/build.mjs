@@ -18,6 +18,7 @@ html = html.replace(/url\('\/(fonts\/[^']+)'\)/g, (_, file) => {
     const mime = file.endsWith('.woff2') ? 'font/woff2' : 'font/ttf';
     return `url('data:${mime};base64,${b64}')`;
 });
+html = html.replace(/src="\/(lace\.webp)"/g, (_, file) => `src="data:image/webp;base64,${readFileSync(`public/${file}`).toString('base64')}"`);
 const tag = '<script type="module" src="/src/main.js"></script>';
 if (!html.includes(tag)) throw new Error('No encontré el <script> de entrada en index.html');
 html = html.replace(tag, () => `<script>${js.replace(/<\/script/gi, '<\\/script')}</script>`);

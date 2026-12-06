@@ -1,8 +1,12 @@
-import { SHAPES, FINGER, nailPath } from './shapes.js';
-import { makeCanvas, luma, mix, rgba, BARE } from './art.js';
+import { SHAPES, FINGER, nailPath, nailHalf } from './shapes.js';
+import { makeCanvas, luma, mix, rgba } from './art.js';
 
 // Canvas 2D puro: no hay WebGL que se pueda romper ni motor que cargar.
 // Solo se vuelve a dibujar cuando algo cambia (pintar, mover el dedo/mouse, animaciones).
+
+// El óvalo de la blonda (public/lace.webp), como fracción de la bandeja: centro y semiejes.
+// Las uñas se agrandan hasta casi tocar el borde de ese óvalo y quedan centradas adentro.
+export const OVAL = { cx: 0.494, cy: 0.4975, a: 0.372, b: 0.318 };
 
 export const nailName = (i) => `${FINGER[i % 5].name} ${i < 5 ? 'izq.' : 'der.'}`;
 
@@ -10,7 +14,7 @@ const TEXU = 210; // px de textura por "unidad" (el ancho del pulgar)
 const GAP = 0.17; // espacio entre uñas
 const SPARKS = 110;
 
-export function createGame({ canvas, stage, designs, shapeKey }) {
+export function createGame({ canvas, stage, lace, designs, shapeKey }) {
     const ctx = canvas.getContext('2d');
     const hit = makeCanvas(2, 2).getContext('2d');
     hit.lineWidth = 18;
@@ -57,24 +61,46 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
 
     function layout() {
         const Lr = SHAPES[shape].Lr;
-        const compact = cw < 560 || ch < 480; // celu: menos aire arriba y abajo
-        const top = compact ? 0.16 : 0.3;
-        const gap = compact ? 0.34 : 0.5;
-        const bottom = compact ? 0.16 : 0.3;
-        const rowW = FINGER.reduce((a, f) => a + f.w, 0) + GAP * 4;
-        U = Math.max(10, Math.min((cw * 0.86) / rowW, ch / (top + 2 * Lr + gap + bottom)));
-        const total = (top + 2 * Lr + gap + bottom) * U;
-        const y0 = Math.max(0, (ch - total) / 2);
-        const base0 = y0 + (top + Lr) * U;
-        const base1 = base0 + (Lr + gap) * U;
-        const sx = (cw - rowW * U) / 2;
-        for (const n of nails) {
-            let x = sx;
-            for (let k = 0; k < n.i % 5; k++) x += (FINGER[k].w + GAP) * U;
-            n.s = U / TEXU;
-            n.x = x;
-            n.y = (n.hand ? base1 : base0) - n.h * n.s;
+        const gapY = 0.34; // aire entre las dos manos
+        const ex = OVAL.a * cw;
+        const ey = OVAL.b * ch;
+        // Con una separación horizontal gx entre dedos: posiciones con U = 1 (centro de las 10 uñas en 0, 0) y
+        // cuánto se pueden agrandar sin salirse del óvalo (se miden los bordes reales de cada uña).
+        const fit = (gx) => {
+            const rowW = FINGER.reduce((a, f) => a + f.w, 0) + gx * 4;
+            let worst = 1e-6;
+            const pos = nails.map((n) => {
+                let x = -rowW / 2;
+                for (let k = 0; k < n.i % 5; k++) x += FINGER[k].w + gx;
+                const base = n.hand ? Lr + gapY / 2 : -gapY / 2;
+                const p = { x, base, w: n.f.w, h: Lr * n.f.l };
+                for (let k = 0; k <= 8; k++) {
+                    const t = k / 8;
+                    const hw = nailHalf(shape, t, p.w, p.h) * p.w;
+                    const y = base - t * p.h;
+                    for (const px of [x + p.w / 2 - hw, x + p.w / 2 + hw]) worst = Math.max(worst, (px / ex) ** 2 + (y / ey) ** 2);
+                }
+                return p;
+            });
+            return { U: 1.05 / Math.sqrt(worst), pos };
+        };
+        // el óvalo es apaisado: los dedos se separan todo lo que se pueda sin achicar las uñas
+        let best = fit(GAP);
+        const U0 = best.U;
+        for (let gx = GAP + 0.05; gx <= 1.4; gx += 0.05) {
+            const f = fit(gx);
+            if (f.U < U0 * 0.985) break;
+            best = f;
         }
+        U = Math.max(10, best.U);
+        const cx = OVAL.cx * cw;
+        const cy = OVAL.cy * ch;
+        nails.forEach((n, i) => {
+            const p = best.pos[i];
+            n.s = U / TEXU;
+            n.x = cx + p.x * U;
+            n.y = cy + (p.base - p.h) * U;
+        });
     }
 
     // ------------------------------------------------------------------ componer la uña (sin brillos)
@@ -103,10 +129,10 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         const { w, h, design } = n;
         const f = design.finish;
         const L = light;
-        const base = design.base === BARE ? '#e8b9b0' : design.base;
+        const base = design.base;
         const lum = luma(base);
         const gloss = { brillo: 1, mate: 0, glitter: 0.8, cromo: 1.15, perlado: 1 }[f];
-        const shadowTone = mix(base, '#2a1440', 0.6);
+        const shadowTone = mix(base, '#4a2236', 0.6);
 
         // volumen: la uña es curva, así que los costados quedan más oscuros y el centro más claro
         const cyl = g.createLinearGradient(0, 0, w, 0);
@@ -236,7 +262,7 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
             g.translate(-pw / 2, -ph - 3 * k);
             g.scale(n.s, n.s);
             if (shadows) {
-                g.shadowColor = 'rgba(70,40,110,.34)';
+                g.shadowColor = 'rgba(120,58,78,.36)';
                 g.shadowBlur = (7 + 6 * k) * scale;
                 g.shadowOffsetY = (3.5 + 3 * k) * scale;
             }
@@ -246,10 +272,6 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
             g.clip(n.path);
             lighting(g, n);
             g.restore();
-            g.lineWidth = 1.4 / n.s;
-            g.strokeStyle = rgba(mix(n.design.base === BARE ? '#c9948c' : n.design.base, '#241238', 0.55), 0.8);
-            g.lineJoin = 'round';
-            g.stroke(n.path);
             g.restore();
         }
         for (const p of particles) {
@@ -366,12 +388,9 @@ export function createGame({ canvas, stage, designs, shapeKey }) {
         const scale = Math.max(2, dpr);
         const c = makeCanvas(cw * scale, ch * scale);
         const g = c.getContext('2d');
-        const bgG = g.createRadialGradient(c.width * 0.35, c.height * 0.25, 0, c.width * 0.35, c.height * 0.25, Math.max(c.width, c.height));
-        bgG.addColorStop(0, '#ffffff');
-        bgG.addColorStop(0.45, '#f6f1fc');
-        bgG.addColorStop(1, '#e6dbf5');
-        g.fillStyle = bgG;
+        g.fillStyle = '#E8C9CE';
         g.fillRect(0, 0, c.width, c.height);
+        if (lace && lace.complete && lace.naturalWidth) g.drawImage(lace, 0, 0, c.width, c.height);
         const keepHov = nails.map((n) => n.hov);
         const keepLight = { x: light.x, y: light.y };
         still = true;

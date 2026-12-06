@@ -25,76 +25,40 @@ export function orderText(state, extra = {}) {
     return lines.join('\n');
 }
 
-// La tarjeta con el diseño: la bandeja con las 10 uñas sobre el fondo lila, con las fuentes del juego
+// La tarjeta con el diseño: la blonda con las 10 uñas sobre el fondo rosa, con las fuentes del juego
 async function renderCard(game, state) {
     await Promise.all([
-        document.fonts.load('48px "Graphers Blog"', 'MY NAILS').catch(() => {}),
-        document.fonts.load('28px "Goodbye Crewel World"', 'Almendra').catch(() => {})
+        document.fonts.load('48px "From Me 2 You"', 'my nails').catch(() => {}),
+        document.fonts.load('28px "Midnight Constellations"', 'Almendra uñas').catch(() => {})
     ]);
     const shot = game.capture();
     const W = 1200;
     const pad = 56;
-    const head = 190;
+    const head = 236;
     const imgW = W - pad * 2;
     const imgH = Math.round((imgW * shot.height) / shot.width);
     const H = head + imgH + 128;
     const c = makeCanvas(W, H);
     const g = c.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, W, H);
-    [[0, '#8a72a0'], [0.28, '#c9b7e0'], [0.52, '#a58bc2'], [0.78, '#d8c9ee'], [1, '#9078ad']].forEach(([o, col]) => bg.addColorStop(o, col));
-    g.fillStyle = bg;
+    g.fillStyle = '#E8C9CE';
     g.fillRect(0, 0, W, H);
-    // destellos
-    let seed = 11;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    g.fillStyle = '#fff';
-    g.shadowColor = 'rgba(255,255,255,.9)';
-    g.shadowBlur = 10;
-    for (let i = 0; i < 46; i++) {
-        const x = rnd() * W, y = rnd() * H, R = 5 + rnd() * (i % 7 === 0 ? 20 : 9);
-        g.beginPath();
-        g.moveTo(x, y - R);
-        g.quadraticCurveTo(x + R * 0.09, y - R * 0.09, x + R, y);
-        g.quadraticCurveTo(x + R * 0.09, y + R * 0.09, x, y + R);
-        g.quadraticCurveTo(x - R * 0.09, y + R * 0.09, x - R, y);
-        g.quadraticCurveTo(x - R * 0.09, y - R * 0.09, x, y - R);
-        g.fill();
-    }
-    g.shadowBlur = 0;
-    g.shadowColor = 'transparent';
     g.fillStyle = '#2b2236';
     g.textAlign = 'center';
-    g.font = '112px "Graphers Blog", "Arial Narrow", sans-serif';
-    g.fillText('MY NAILS', W / 2, 128);
-    // bandeja
-    const r = 54;
-    const frame = g.createLinearGradient(pad - 10, head, W - pad + 10, head + imgH);
-    [[0, '#ffffff'], [0.2, '#b3b9cd'], [0.4, '#f6f7fb'], [0.6, '#8b92ab'], [0.8, '#ffffff'], [1, '#a2a8c0']].forEach(([o, col]) => frame.addColorStop(o, col));
-    g.fillStyle = frame;
-    g.beginPath();
-    rrect(g, pad - 10, head - 10, imgW + 20, imgH + 20, r + 10);
-    g.fill();
-    g.strokeStyle = '#2b2236';
-    g.lineWidth = 3;
-    g.stroke();
-    g.save();
-    g.beginPath();
-    rrect(g, pad, head, imgW, imgH, r);
-    g.clip();
+    g.font = '150px "From Me 2 You", "Brush Script MT", cursive';
+    g.fillText('my nails', W / 2, 150);
+    // bandeja: la blonda con las 10 uñas
     g.drawImage(shot, pad, head, imgW, imgH);
-    g.restore();
-    g.font = '52px "Goodbye Crewel World", "Trebuchet MS", sans-serif';
-    const caption = `${SHAPES[state.shape].label} · set de 10 uñas`;
+    g.font = '62px "Midnight Constellations", "Trebuchet MS", sans-serif';
+    const caption = `${SHAPES[state.shape].label} - set de 10 uñas`;
     g.lineJoin = 'round';
     g.lineWidth = 14;
-    g.strokeStyle = 'rgba(255,255,255,.95)';
+    g.strokeStyle = 'rgba(255,255,255,.7)';
     g.strokeText(caption, W / 2, H - 50);
     g.fillStyle = '#2b2236';
     g.fillText(caption, W / 2, H - 50);
     return c;
 }
 
-const rrect = (g, x, y, w, h, r) => (g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h));
 const toBlob = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'));
 
 export async function openOrder({ game, state }) {
@@ -115,7 +79,7 @@ export async function openOrder({ game, state }) {
         ${price}
         <p>${SHOP.note}</p>
         <label>Tu nombre<input id="oName" autocomplete="name" placeholder="Cómo te llamás"></label>
-        <label>Notas o talles (opcional)<textarea id="oNotes" rows="2" placeholder="Ej: uñas cortas, talle del pulgar…"></textarea></label>
+        <label>Notas o talles (opcional)<textarea id="oNotes" rows="2" placeholder="Ej: uñas cortas, talle del pulgar..."></textarea></label>
         <div class="btns">
             <button class="btn" id="oSend" type="button">Enviar mi pedido</button>
             <a class="btn alt" id="oSave" download="mis-unas.png" href="${url}">Guardar imagen</a>

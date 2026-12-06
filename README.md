@@ -5,10 +5,10 @@ Juego web para que la clienta diseñe sus 10 uñas y pida su set.
 **Para probarlo: abrí `disena-tus-unas.html` con doble clic.** Es un solo archivo (con las fuentes adentro), funciona sin internet y se puede subir tal cual a cualquier hosting (Netlify, Vercel, GitHub Pages, Tiendanube…).
 
 - **Todo 2D (Canvas 2D):** sin motor, sin WebGL, sin librerías. Las uñas se dibujan con curvas y degradés (no son imágenes), así que no se ven pixeladas a ningún tamaño.
-- **Peso:** ~225 KB en total (código + las dos fuentes). Sin imágenes: fondo, bandeja, frascos, perlas y dibujos se generan por código.
+- **Peso:** ~320 KB en total (código + 2 fuentes + la blonda). Lo único que es una imagen es la blonda de la bandeja; el resto (frascos, uñas, perlas y dibujos) se dibuja por código.
 - **No se tilda:** en reposo no corre nada de JavaScript (se dibuja solo cuando algo cambia). El titilar de los destellos del fondo lo hace el navegador con CSS (solo opacidad) y se apaga si el dispositivo pide "reducir movimiento".
 - **Brillo vivo:** el reflejo se mueve con el mouse / el dedo. Acabados: brillo, mate, glitter, cromo y perlado.
-- **Armado como la referencia:** título al medio arriba, formas debajo, esmaltes a la izquierda (frascos en forma de estrella), bandeja con las 10 uñas al medio, acabados / dibujos / detalles a la derecha, precio y comprar arriba a la derecha, pincel y tamaño abajo a la izquierda. En el celu es una sola columna con pestañas.
+- **Armado como la referencia:** título al medio arriba, formas debajo, esmaltes a la izquierda (frascos en forma de estrella), la blonda con las 10 uñas en el óvalo del medio, acabados / dibujos / detalles a la derecha, precio y comprar arriba a la derecha, pincel y tamaño abajo a la izquierda. En el celu es una sola columna con pestañas.
 - **Dibujos y detalles con el color del esmalte elegido:** el dibujo y el pincel usan el frasco que tengas elegido (si queda casi igual al de la uña, se corre solo para que se vea).
 
 ## Correrlo / modificarlo
@@ -35,13 +35,15 @@ Al apretar **Comprar mi set** se arma una imagen con las 10 uñas + el detalle d
 
 Las formas (almendra, estilete, coffin, cuadrada, redonda) están en `src/shapes.js` como curvas. Para agregar una, sumá una entrada a `SHAPES` con su largo y cómo se afina hacia la punta.
 
-## Fondo
+## Fondo y bandeja
 
-Está en `src/background.js`: satén lila dibujado por código + dos capas de destellos blancos que se alternan (como el GIF de referencia). Para cambiar el color, tocá `PALETTE`.
+El fondo es liso, color `#E8C9CE` (variable `--bg` en `index.html`). La bandeja es la foto de la blonda (`public/lace.webp`, ya recortada: el negro es transparente y trae una sombra suave).
+Las uñas se agrandan hasta casi tocar el borde del óvalo y quedan centradas adentro: las medidas del óvalo están en `OVAL` (`src/game.js`) y la proporción de la imagen en `--R` (`index.html`).
+Para cambiar la blonda, reemplazá `public/lace.webp` (recortada, con fondo transparente) y ajustá `OVAL` y `--R`.
 
 ## Fuentes
 
-- **Graphers Blog** (ver `public/fonts/LEEME-graphers-blog.txt`): solo para el título "create your nails" y los títulos cortos en inglés. Está toda en mayúsculas. El .zip no traía licencia, así que confirmá que permita uso comercial.
-- **Goodbye Crewel World NF** (Nick's Fonts, ver `public/fonts/LEEME-goodbye-crewel-world.txt`): todo el texto secundario (botones, rótulos, pedido). Tiene ñ y tildes; la licencia permite uso comercial pero no modificar ni vender el archivo de la fuente.
+- **From Me 2 You** (Imagex): solo el título "create your nails". El .zip dice *Free for personal use ONLY*: para vender con ella hay que pedir la licencia comercial o cambiarla.
+- **Midnight Constellations** (SharaWeber): todo el texto secundario. El .zip no traía licencia, así que confirmá que permita uso comercial. No trae tildes ni ñ: se armaron con las curvas de la propia fuente (`scripts/agregar-tildes.py`). Es una versión modificada del archivo: si la licencia no deja modificarla, hay que pedir permiso.
 
-Las dos están en WOFF2 (las mismas letras, sin tocar, solo más livianas).
+Detalle en `public/fonts/LEEME-fuentes.txt`. Las dos están en WOFF2 (el mismo dibujo, más liviano).

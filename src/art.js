@@ -2,7 +2,7 @@
 // botellas de esmalte. Nada de imágenes ni de pixeles, y nada de caritas ni dibujitos: solo cosas reales.
 
 export const INK = '#2b2236';
-export const BARE = '#f6ddd6'; // uña sin esmalte
+export const BARE = '#fbf8f6'; // uña sin esmalte: base blanca
 
 // Esmaltes: nombre, color. Tonos que combinan entre sí (pasteles + unos pocos profundos).
 export const POLISH = [
@@ -46,9 +46,8 @@ const dist = (a, b) => {
 };
 /** Si el dibujo quedaría casi del mismo color que la uña, lo corre hacia oscuro o claro para que se vea. */
 export function contrastWith(color, base) {
-    const ref = base === BARE ? '#f2cfc6' : base;
-    if (dist(color, ref) > 95) return color;
-    return luma(ref) > 0.55 ? mix(color, '#2a1640', 0.62) : mix(color, '#ffffff', 0.7);
+    if (dist(color, base) > 95) return color;
+    return luma(base) > 0.55 ? mix(color, '#2a1640', 0.62) : mix(color, '#ffffff', 0.7);
 }
 
 // ------------------------------------------------------------------ el esmalte sobre la uña
@@ -56,13 +55,9 @@ export function contrastWith(color, base) {
 export function polishFill(ctx, hex, W, H) {
     if (hex === BARE) {
         const g = ctx.createLinearGradient(0, H, 0, 0);
-        [[0, '#e9b3ae'], [0.16, '#f2cbc4'], [0.55, '#f8ded5'], [0.84, '#fdf0e8'], [1, '#fffaf5']].forEach(([o, c]) => g.addColorStop(o, c));
+        [[0, '#efe3e1'], [0.18, '#f8f0ee'], [0.6, '#fdfaf8'], [1, '#ffffff']].forEach(([o, c]) => g.addColorStop(o, c));
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = 'rgba(255,255,255,.4)'; // lúnula
-        ctx.beginPath();
-        ctx.ellipse(W / 2, H * 1.015, W * 0.3, H * 0.075, 0, Math.PI, Math.PI * 2);
-        ctx.fill();
         return;
     }
     const deep = mix(hex, '#35184d', 0.2);
